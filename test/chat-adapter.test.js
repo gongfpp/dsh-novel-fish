@@ -268,9 +268,9 @@ test('纯文本小说和章节位于原思考后的分隔线下；重挂载和�
     assert.equal(view.root.findByProps({ 'data-novel-original': true }).findByType('p').children.join(''), props.text)
     assert.equal(view.root.findByProps({ 'data-novel-passage': 1 }).children.join(''), 'A cached passage')
     const passage = view.root.findByProps({ 'data-novel-passage': 1 })
-    assert.equal(passage.props.style.maxHeight, 'min(60vh, 32em)')
-    // 有正文时高度固定，翻页不会因为新页长短不同把下面的内容顶动。
-    assert.equal(passage.props.style.height, 'min(60vh, 32em)')
+    // 高度跟正文走，不留空白；上限跟着窗口（70vh），窗口越大一页能放下的行越多。
+    assert.equal(passage.props.style.maxHeight, '70vh')
+    assert.equal(passage.props.style.height, undefined, '不给固定高度，短页不留下空白')
     assert.equal(passage.props.style.overflowY, 'auto')
     assert.equal(passage.props.tabIndex, 0, '溢出的完整正文支持键盘滚动')
     assert.equal(view.root.findByProps({ 'data-novel-original': true }).props.style, undefined, '不约束宿主原始正文')
@@ -346,8 +346,8 @@ test('五类区域独立定位，工具原正文保持且分隔线下只追加�
       assert.equal(append.querySelector('[data-novel-label]').textContent, '书甲')
       assert.match(append.querySelector('[data-novel-chapter]').textContent, /章节甲/u)
       assert.equal(append.lastElementChild.textContent, literal)
-      assert.equal(append.lastElementChild.style.maxHeight, 'min(60vh, 32em)')
-      assert.equal(append.lastElementChild.style.height, 'min(60vh, 32em)')
+      assert.equal(append.lastElementChild.style.maxHeight, '70vh')
+      assert.equal(append.lastElementChild.style.height, '')
       assert.equal(append.lastElementChild.style.overflowY, 'auto')
       assert.equal(append.lastElementChild.tabIndex, 0)
       assert.equal(append.querySelector('a, img, script, pre, h1'), null)

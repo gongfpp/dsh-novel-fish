@@ -1,7 +1,6 @@
 import { passageSnapshotKey } from './store.js'
 import {
-  BOX_STYLE, CHAPTER_STYLE, HEADER_STYLE, META_STYLE, NEXT_STYLE, PAGE_STYLE, PASSAGE_STYLE, TITLE_STYLE,
-  novelContent,
+  BOX_STYLE, CHAPTER_STYLE, HEADER_STYLE, META_STYLE, NEXT_STYLE, PASSAGE_STYLE, TITLE_STYLE, novelContent,
 } from './novel-content.js'
 
 const THOUGHT = '[data-chat-flow-kind="assistant-step"] [data-variant="think"]'
@@ -265,8 +264,7 @@ function createBody(React, store) {
             type: 'button', 'data-novel-next': true, style: NEXT_STYLE,
             onClick: () => { void store.continuePassage(readingKey(identity), identity.type) },
           }, t('chat.next')) : null),
-        h('div', { ref: passageRef, 'data-novel-passage': model.index, role: model.role,
-          style: model.page ? PAGE_STYLE : PASSAGE_STYLE,
+        h('div', { ref: passageRef, 'data-novel-passage': model.index, role: model.role, style: PASSAGE_STYLE,
           tabIndex: model.index ? 0 : undefined, 'aria-label': model.label }, model.text)),
     )
   }
@@ -304,7 +302,7 @@ function renderPlainAppend(element, model, onNext, t) {
     header.append(next)
   }
   const content = document.createElement('div')
-  Object.assign(content.style, model.page ? PAGE_STYLE : PASSAGE_STYLE)
+  Object.assign(content.style, PASSAGE_STYLE)
   if (model.index) {
     content.setAttribute('data-novel-passage', model.index)
     content.tabIndex = 0

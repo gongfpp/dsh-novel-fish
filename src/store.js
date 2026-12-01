@@ -225,8 +225,12 @@ export class NovelStore {
       const existing = this.getPassageStatus(bookId, stepKey)
       if (existing.kind === 'end') return existing
       if (!advance && existing.kind === 'ready') return existing
-      loadingStatus = { kind: 'loading' }
-      this.#writePassageStatus(bookId, stepKey, loadingStatus)
+      // 翻页时先写「正在读取」会把框缩成一行，外层滚动容器随之夹到低，读者刚看到
+      // 的位置会被顶走。上一页正文留在原地，新段落就绪后一次替换。
+      if (existing.kind !== 'ready') {
+        loadingStatus = { kind: 'loading' }
+        this.#writePassageStatus(bookId, stepKey, loadingStatus)
+      }
       for (let attempt = 0; attempt < 32; attempt++) {
         if (!this.#canRead(generation, targetType)) return EMPTY_STATUS
         const book = this.state.books.find(item => item.id === bookId)

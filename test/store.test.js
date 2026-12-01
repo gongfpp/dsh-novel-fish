@@ -609,6 +609,24 @@ test('claimPassage 保留该区域已读段，continuePassage 才在同一区域
   store.dispose()
 })
 
+test('翻页时上一页正文留到新段落就绪，不会先闪一帧「正在读取」', async () => {
+  const { store, storage } = makeStore()
+  await store.ready
+  assert.equal((await store.claimPassage('A')).passage.text, 'A')
+  let during = null
+  const original = storage.getSegment.bind(storage)
+  storage.getSegment = async (...args) => {
+    during = store.getPassageStatus('book-a', 'A')
+    return original(...args)
+  }
+  const next = await store.continuePassage('A')
+  assert.equal(during.kind, 'ready', '读盘期间框里还是上一页，不换成占位文字')
+  assert.equal(during.passage.text, 'A')
+  assert.equal(next.passage.text, 'B')
+  storage.getSegment = original
+  store.dispose()
+})
+
 test('continuePassage 对未读区域等同首次读取，并遵守停读与切书', async () => {
   const { store, storage } = makeStore()
   await store.ready
