@@ -57,6 +57,9 @@ export const PASSAGE_STYLE = {
   overflowY: 'auto',
   scrollbarGutter: 'stable',
 }
+// 有正文时把高度定住：短页留白、长页仍在框内滚动。翻页前后框的高度不变，
+// 下面的内容不会被顶上去，也不会因为外层滚动容器收窄而把阅读位置挤走。
+export const PAGE_STYLE = { ...PASSAGE_STYLE, height: PASSAGE_STYLE.maxHeight }
 
 /**
  * 阅读框的展示模型：书名、章节、进度、正文一起返回，避免各处各自拼文案。
@@ -72,6 +75,7 @@ export function novelContent(status, book, t) {
       text: status.passage.text,
       index: status.index + 1,
       canContinue: true,
+      page: true,
     }
   }
   const message = status.kind === 'loading' ? 'chat.loading' : status.kind === 'end' ? 'chat.end'
@@ -82,5 +86,8 @@ export function novelContent(status, book, t) {
     meta: status.kind === 'end' && book ? t('chat.progress', { index: book.segmentCount, total: book.segmentCount }) : '',
     text: t(message),
     role: status.kind === 'error' ? 'alert' : 'status',
+    // 翻页中间会先显示「正在读取…」再换成新正文；这两种状态都按整页高度占位，
+    // 否则中间那一帧会缩高，把外层滚动容器夹到底、阅读位置就被顶走。
+    page: status.kind === 'loading',
   }
 }

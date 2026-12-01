@@ -269,6 +269,8 @@ test('纯文本小说和章节位于原思考后的分隔线下；重挂载和�
     assert.equal(view.root.findByProps({ 'data-novel-passage': 1 }).children.join(''), 'A cached passage')
     const passage = view.root.findByProps({ 'data-novel-passage': 1 })
     assert.equal(passage.props.style.maxHeight, 'min(60vh, 32em)')
+    // 有正文时高度固定，翻页不会因为新页长短不同把下面的内容顶动。
+    assert.equal(passage.props.style.height, 'min(60vh, 32em)')
     assert.equal(passage.props.style.overflowY, 'auto')
     assert.equal(passage.props.tabIndex, 0, '溢出的完整正文支持键盘滚动')
     assert.equal(view.root.findByProps({ 'data-novel-original': true }).props.style, undefined, '不约束宿主原始正文')
@@ -345,6 +347,7 @@ test('五类区域独立定位，工具原正文保持且分隔线下只追加�
       assert.match(append.querySelector('[data-novel-chapter]').textContent, /章节甲/u)
       assert.equal(append.lastElementChild.textContent, literal)
       assert.equal(append.lastElementChild.style.maxHeight, 'min(60vh, 32em)')
+      assert.equal(append.lastElementChild.style.height, 'min(60vh, 32em)')
       assert.equal(append.lastElementChild.style.overflowY, 'auto')
       assert.equal(append.lastElementChild.tabIndex, 0)
       assert.equal(append.querySelector('a, img, script, pre, h1'), null)
@@ -514,4 +517,35 @@ test('工具阅读方框与思考方框一致：纯文本、无链接、下一�
     f.settings({ targetTypes: ['reasoning'] })
     assert.equal(document.querySelectorAll('[data-novel-append]').length, 0)
   } finally { f.close() }
+})
+
+test('换页把正文滚回页首，读者不会从新段落中间开始；同一页重渲染不打断阅读位置', async () => {
+  const { dom, marker, Body } = bodyFixture()
+  const settings = { enabled: true, currentBookId: 'book', targetTypes: ['reasoning'] }
+  const passageNode = { scrollTop: 180 }
+  const snapshot = status => ({ [passageSnapshotKey('book', readingKey('session-a', '14:assistant-step1:1'))]: status })
+  let status = { kind: 'ready', index: 0, passage: { text: '第一页正文', chapterTitle: '第一章' } }
+  const props = status => ({
+    text: 'REAL HOST THOUGHT', running: true, sessionId: 'session-a',
+    useNovelSettings: select => select(settings),
+    useNovelPassages: select => select(snapshot(status)),
+    useNovelState: select => select({ books: [book] }),
+    renderFactorySlot: (_name, input) => React.createElement('p', null, input.text), t: key => key,
+  })
+  let view
+  try {
+    await act(async () => {
+      view = TestRenderer.create(React.createElement(Body, props(status)), {
+        createNodeMock: element => element.props['data-novel-passage'] === undefined ? marker : passageNode,
+      })
+    })
+    assert.equal(passageNode.scrollTop, 0, '第一页从页首开始')
+    passageNode.scrollTop = 180
+    status = { kind: 'ready', index: 1, passage: { text: '第二页正文', chapterTitle: '第一章' } }
+    await act(async () => { view.update(React.createElement(Body, props(status))) })
+    assert.equal(passageNode.scrollTop, 0, '换页回到页首，而不是沿用上一页的滚动位置')
+    passageNode.scrollTop = 90
+    await act(async () => { view.update(React.createElement(Body, props(status))) })
+    assert.equal(passageNode.scrollTop, 90, '同一页的设置或流式更新不重置阅读位置')
+  } finally { await act(async () => view?.unmount()); dom.window.close() }
 })

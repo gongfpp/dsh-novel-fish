@@ -1,6 +1,7 @@
 import { passageSnapshotKey } from './store.js'
 import {
-  BOX_STYLE, CHAPTER_STYLE, HEADER_STYLE, META_STYLE, NEXT_STYLE, PASSAGE_STYLE, TITLE_STYLE, novelContent,
+  BOX_STYLE, CHAPTER_STYLE, HEADER_STYLE, META_STYLE, NEXT_STYLE, PAGE_STYLE, PASSAGE_STYLE, TITLE_STYLE,
+  novelContent,
 } from './novel-content.js'
 
 const THOUGHT = '[data-chat-flow-kind="assistant-step"] [data-variant="think"]'
@@ -241,6 +242,18 @@ function createBody(React, store) {
     const key = settings.currentBookId && identity ? passageSnapshotKey(settings.currentBookId, readingKey(identity)) : null
     const status = useNovelPassages(snapshot => key ? snapshot[key] : undefined) ?? EMPTY
     const model = selected ? novelContent(status, book, t) : null
+    // 翻页只是在同一个滚动容器里换文本，容器会把上一页的滚动位置带到新段落，
+    // 读者点「下一段」就会从新段落中间开始。正文一变就在绘制前回到页首，
+    // 翻页才是换页；同一页的设置或流式更新不动阅读位置。
+    const passageRef = React.useRef(null)
+    const shownPassage = React.useRef(null)
+    React.useLayoutEffect(() => {
+      const node = passageRef.current
+      const shown = model === null ? null : `${model.index ?? ''}\u0000${model.text}`
+      if (!node || shownPassage.current === shown) return
+      shownPassage.current = shown
+      if (node.scrollTop !== 0) node.scrollTop = 0
+    }, [model?.index, model?.text])
     return h('div', { ref },
       h('div', { 'data-novel-original': true }, renderFactorySlot('conversation.chat.reasoning.content', { text, running })),
       model === null ? null : h('div', { 'data-novel-append': true, style: BOX_STYLE },
@@ -252,7 +265,8 @@ function createBody(React, store) {
             type: 'button', 'data-novel-next': true, style: NEXT_STYLE,
             onClick: () => { void store.continuePassage(readingKey(identity), identity.type) },
           }, t('chat.next')) : null),
-        h('div', { 'data-novel-passage': model.index, role: model.role, style: PASSAGE_STYLE,
+        h('div', { ref: passageRef, 'data-novel-passage': model.index, role: model.role,
+          style: model.page ? PAGE_STYLE : PASSAGE_STYLE,
           tabIndex: model.index ? 0 : undefined, 'aria-label': model.label }, model.text)),
     )
   }
@@ -290,7 +304,7 @@ function renderPlainAppend(element, model, onNext, t) {
     header.append(next)
   }
   const content = document.createElement('div')
-  Object.assign(content.style, PASSAGE_STYLE)
+  Object.assign(content.style, model.page ? PAGE_STYLE : PASSAGE_STYLE)
   if (model.index) {
     content.setAttribute('data-novel-passage', model.index)
     content.tabIndex = 0
