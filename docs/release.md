@@ -1,5 +1,18 @@
 # 公开发布记录
 
+## 1.2.2：阅读框自适应高度与翻页从第一行开始（2026-12-02）
+
+- 范围：阅读框不再固定 `min(60vh, 32em)` 高度，改为高度跟正文走、上限 `70vh`——短页不留空白，长页在框内滚动；点「下一段」时正文换了内容就把框内滚动位置回到页首，新的一页从第一行开始；翻页途中上一页正文留在原处直到新段落就绪，不会先闪一行「正在读取」把框缩矮、让外层滚动位置被夹取。框内的书名、章节、进度与「下一段」布局不变。
+- 发布前校验：`node scripts/build.mjs` 重建后 `lib/client.js` **1342206 字节**、SHA-256 `2e7ff8ed1fe3033704a1d1974fc4b888230f2cf1b1d40bb2016faf9f9b004f19`，与提交后工作树一致；`node --test test/*.test.js` 为 **167 项、166 通过、0 失败、1 跳过**（新增「翻页时上一页正文留到新段落就绪」与「换页把正文滚回页首」两条覆盖）。标签源码 CI（[runs/46880959487](https://github.com/gongfpp/dsh-novel-fish/actions/runs/46880959487)）`verify` 与 `host-contracts` 两项作业通过。
+- [GitHub Release v1.2.2](https://github.com/gongfpp/dsh-novel-fish/releases/tag/v1.2.2) 已于 `2026-12-02T12:27:43Z` 正式公开，非草稿/预发布；标签 `v1.2.2`（附注标签）固定源码提交 `2322776bab5a43c79a390c30666ca9e4213d7d96`。
+- 安装包 `gongfpp-dsh-novel-fish-1.2.2.tgz`：824666 字节，SHA-256 `376f3b57d85de8010a08de7c514973613282243bbc4e0ff36fde28170e5a4335`，18 个文件；源码 ZIP `dsh-novel-fish-source-1.2.2.zip`：4386160 字节，SHA-256 `a7e486d9eaccd79b725eafa325b1c5e92699df727f3f8a58c365dbd37abdf9e0`；`SHA256SUMS.txt` 197 字节，SHA-256 `9aef6184d556a487b3bffd45034abf9e7a50c940460ba46c8562405413f2ba5d`。三个附件匿名下载均 HTTP 200、逐字节匹配。
+- 自建索引追加 1.2.2：`publishTimestamp` 1796214463 来自实际 Release 时间，`source.commit` 固定为 `2322776bab5a43c79a390c30666ca9e4213d7d96`，`engines.dsh` 与包内声明一致；历史条目不改写。
+- **npm 1.2.2 已公开发布**：发布的是 GitHub 的同一个冻结 tarball，registry 时间 `2026-12-02T12:29:43.887Z`，`latest` 已指向 1.2.2；匿名下载 824666 字节、SHA-256 与 GitHub 附件完全一致；`shasum`（SHA-1）`c3335852f6036dff7df0acc57d0c9084674190f9`、`integrity` `sha512-umc7cx7DKLf65x8Z4oNxTC2SP4M6reqO2GPdzzK4FwMDuw8F4SXjdUKrLK5AKXN+aXoMUKRxRRoeaLxvmNVBuA==`、18 个文件、解包 2113870 字节。
+- 在独立临时 `DSH_HOME` 的三个空 profile 中，用 npm 固定版本、README 的标签 spec、公开下载的 tarball 三条路线安装，均得到 1.2.2，浏览器 bundle SHA-256 全部等于 `2e7ff8ed…`。不改日常 profile、不发起模型请求。
+- 版式实测用 Edge（Playwright）以产物样式渲染阅读框，900×700 窗口下短页 125.95px、长页 490px（=70vh）框内滚动、三次切换 top 稳定在 48px；这是样式层测量，不是桌面 app 的 DOM 读取。
+- 未重拍真机截图：本版沿用 1.2.1 的四张真实截图（框结构与文案未变，仅高度策略不同），README 的图注已去掉版本号绑定；桌面 app 与临时 profile 的展开行点击在本轮无法稳定命中（`aria-expanded` 未切换），因此没有本版的方框实拍与桌面端点击验收记录。桌面版已装的是本地构建的同哈希 bundle，由用户手动刷新后自行验收。
+- [结构化发布回执](<evidence/public-release-122-result.json>)。
+
 ## 1.2.1：阅读方框与纯正文样书（2026-11-24）
 
 - 范围：把阅读区改成方框——书名、章节、进度和「下一段」都在框里，正文 14px/1.8、最高 60vh、框内滚动；展开行时原生内容保持不变，方框追加在原文下方。内置样书换成纯正文版：中文《阿Q正傳》九章为默认书，英文《百万英镑及其他新故事》按全大写篇名识别十二章；原始导出移出仓库，由 `scripts/build-samples.mjs` 可重跑生成。分段上先归一化段内硬换行再计宽、段落空行按 28 单位计价、无章节时不再兜底「正文」。交互默认「同一区域再次展开续读」，进度百分比四舍五入，书籍信息只显示书名、作者、格式和大小。导入文本支持 GB18030/GBK。内置书升级到 `bundledCatalog` v3，旧库按新内容重建分段并按比例保留进度。

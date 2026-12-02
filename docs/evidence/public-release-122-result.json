@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "version": "1.2.2",
+  "publishedAt": "2026-12-02T12:27:43Z",
+  "tag": {
+    "name": "v1.2.2",
+    "commit": "2322776bab5a43c79a390c30666ca9e4213d7d96",
+    "annotated": true
+  },
+  "ci": {
+    "runId": 46880959487,
+    "jobs": {
+      "verify": "success",
+      "host-contracts": "success"
+    }
+  },
+  "assets": [
+    {
+      "name": "gongfpp-dsh-novel-fish-1.2.2.tgz",
+      "bytes": 824666,
+      "sha256": "376f3b57d85de8010a08de7c514973613282243bbc4e0ff36fde28170e5a4335",
+      "anonymousDownload": "200"
+    },
+    {
+      "name": "dsh-novel-fish-source-1.2.2.zip",
+      "bytes": 4386160,
+      "sha256": "a7e486d9eaccd79b725eafa325b1c5e92699df727f3f8a58c365dbd37abdf9e0",
+      "anonymousDownload": "200"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "bytes": 197,
+      "sha256": "9aef6184d556a487b3bffd45034abf9e7a50c940460ba46c8562405413f2ba5d",
+      "anonymousDownload": "200"
+    }
+  ],
+  "npm": {
+    "package": "@gongfpp/dsh-novel-fish",
+    "version": "1.2.2",
+    "latest": true,
+    "publishedAt": "2026-12-02T12:29:43.887Z",
+    "shasum": "c3335852f6036dff7df0acc57d0c9084674190f9",
+    "integrity": "sha512-umc7cx7DKLf65x8Z4oNxTC2SP4M6reqO2GPdzzK4FwMDuw8F4SXjdUKrLK5AKXN+aXoMUKRxRRoeaLxvmNVBuA==",
+    "fileCount": 18,
+    "unpackedSize": 2113870,
+    "tarballMatchesGithubAsset": true
+  },
+  "bundle": {
+    "bytes": 1342206,
+    "sha256": "2e7ff8ed1fe3033704a1d1974fc4b888230f2cf1b1d40bb2016faf9f9b004f19"
+  },
+  "tests": {
+    "total": 167,
+    "pass": 166,
+    "fail": 0,
+    "skipped": 1
+  },
+  "indexEntry": {
+    "publishTimestamp": 1796214463,
+    "sourceCommit": "2322776bab5a43c79a390c30666ca9e4213d7d96",
+    "enginesDsh": ">=0.2.1-rc.2 <0.3.0-0"
+  },
+  "installRoutes": [
+    {
+      "route": "npm:@gongfpp/dsh-novel-fish@1.2.2",
+      "version": "1.2.2",
+      "bundleSha256": "2e7ff8ed…"
+    },
+    {
+      "route": "github:gongfpp/dsh-novel-fish#v1.2.2",
+      "version": "1.2.2",
+      "bundleSha256": "2e7ff8ed…"
+    },
+    {
+      "route": "local tarball gongfpp-dsh-novel-fish-1.2.2.tgz",
+      "version": "1.2.2",
+      "bundleSha256": "2e7ff8ed…"
+    }
+  ],
+  "layoutCheck": {
+    "kind": "real-browser",
+    "engine": "Edge (Playwright) at 900x700",
+    "shortPage": "125.95px 高、passage 75.56px、无留白",
+    "longPage": "passage 490px = 70vh、scrollHeight 781、框内滚动",
+    "topStable": "三次切换 top 都是 48px",
+    "note": "用产物样式渲染阅读框测量；不是桌面 app 的 DOM 读取。"
+  },
+  "boundaries": [
+    "未重拍真机截图：1.2.2 沿用 1.2.1 的四张真实截图（框结构与文案未变，高度策略不同），README 说明已不绑定版本号。",
+    "桌面 app 与临时 profile 的展开行点击在本轮无法稳定命中（aria-expanded 未切换），因此没有 1.2.2 的方框实拍与桌面端点击验收记录。",
+    "桌面版已装的是本地构建的同哈希 bundle（2e7ff8ed…），由用户手动刷新后自行验收。",
+    "市场卡片截图与目录信息取决于上游索引重建，本回执不声称已生效。"
+  ]
+}
