@@ -6,7 +6,7 @@
 
 不写会话、不发给模型、不占上下文——等 AI 思考的空档，翻一页书。
 
-**v1.2.1** · DSH Web 插件 · 数据只存本地
+**v1.2.2** · DSH Web 插件 · 数据只存本地
 
 本版重做了阅读方框与内置样书：打开就是正文，不再出现目录页；章节、进度和「下一段」都在方框里，见 [CHANGELOG](CHANGELOG.md)。升级后请刷新所有旧页面。
 
@@ -14,7 +14,7 @@
 
 ![真实 DSH 阅读区：思考原文下方的阅读方框，框内是书名、章节、进度与正文](docs/evidence/reading-box-121.png)
 
-上图为 v1.2.1 在全新 profile 里的真实阅读区。下图为同一环境的设置区。
+上图为全新 profile 里的真实阅读区。下图为同一环境的设置区。
 
 ![真实 DSH 设置区：书库、阅读类型与标题](docs/evidence/settings-121.png)
 
@@ -28,6 +28,7 @@
 - 默认同一区域收起再展开就接着读下一段；也可以关掉续读，让每个区域固定显示第一次读到的那段
 - 标题可自定义：主标题、补充文字都支持预设和自填；输入停顿或失焦后才保存一次
 - 书库、进度、设置都只存在你自己的浏览器里
+- v1.2.2：阅读框跟着正文高度走，短页不留白、长页在框内滚动；点「下一段」新页从第一行开始，框和下方内容都不移动
 - v1.2.1：方框右上角「下一段」直接翻页，不用换区域；章节名与进度跟随正文
 - v1.2.0：同源多页面共享进度与设置，导入完成后可一键切到新书；支持调整下一段、回退和从头开始
 - v1.2.0：导出 JSON 备份，可在其他浏览器合并恢复正文、进度、选书与阅读设置；恢复只合并书籍，不覆盖本机阅读设置
@@ -67,13 +68,13 @@
 GitHub 固定版本安装：
 
 ```sh
-dsh plugin --profile web add github:gongfpp/dsh-novel-fish#v1.2.1
+dsh plugin --profile web add github:gongfpp/dsh-novel-fish#v1.2.2
 ```
 
-也可以从 [发布页](https://github.com/gongfpp/dsh-novel-fish/releases) 下载 `gongfpp-dsh-novel-fish-1.2.1.tgz` 后离线安装：
+也可以从 [发布页](https://github.com/gongfpp/dsh-novel-fish/releases) 下载 `gongfpp-dsh-novel-fish-1.2.2.tgz` 后离线安装：
 
 ```sh
-dsh plugin --profile web add ./gongfpp-dsh-novel-fish-1.2.1.tgz
+dsh plugin --profile web add ./gongfpp-dsh-novel-fish-1.2.2.tgz
 ```
 
 `web` 是 profile 名称，用别的 profile 时替换。
@@ -81,7 +82,7 @@ dsh plugin --profile web add ./gongfpp-dsh-novel-fish-1.2.1.tgz
 也可以从 npm 安装固定版本：
 
 ```sh
-dsh plugin --profile web add @gongfpp/dsh-novel-fish@1.2.1
+dsh plugin --profile web add @gongfpp/dsh-novel-fish@1.2.2
 ```
 
 ## 常见问题
