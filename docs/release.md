@@ -1,5 +1,17 @@
 # 公开发布记录
 
+## 1.2.3：阅读框里的「上一段」（2026-12-10）
+
+- 范围：① 阅读框标题行新增「上一段」，退回到本区域上一页并同步回退该区域进度（按当前书的顺序取上一段，按 `segmentIndex` 精确定位，不依赖进度改动后偏移），框内滚动位置回到页首；停在开篇第一页时按钮置灰。② 新区域展开默认不再显示「正在读取」并把框缩到空白：正文航路返回 `pending` 时只在已有正文处独立显示提示行、保留上一页正文直到新段落就绪（框高度随内容走，且只在正文区域已承载内容时启用，避免跨场景闪烁）。阅读模型 `ready` 视图新增 `canContinue`/`canPrevious`；换页后框内滚动位置回到第一行。
+- 发布前校验：`node scripts/build.mjs` 重建后 `lib/client.js` **1344132 字节**、SHA-256 `66458b97b352915aebd562bcb701b08accb52d6438939a9664c6356d27b2e214`；`node --test test/*.test.js` 为 **169 项、168 通过、0 失败、1 跳过**（新增「上一段」标题行与首段禁用两条覆盖）。main 推送后 CI（[runs/48357157701](https://github.com/gongfpp/dsh-novel-fish/actions/runs/48357157701)）`verify` 作业通过。
+- [GitHub Release v1.2.3](https://github.com/gongfpp/dsh-novel-fish/releases/tag/v1.2.3) 已于 `2026-12-09T18:14:38Z` 正式公开，非草稿/预发布；标签 `v1.2.3`（附注标签）固定源码提交 `753d0c6b5e81e16548f36df8c661c66a44784144`。
+- 安装包 `gongfpp-dsh-novel-fish-1.2.3.tgz`：825224 字节，SHA-256 `f1e2cc151710cf1400d8941a3836e932f84019357ea73217cd17f2c81085621a`，18 个文件；源码 ZIP `dsh-novel-fish-source-1.2.3.zip`：4390527 字节，SHA-256 `66945b567648113a03ea6f7b0a3997135b8a231d1dc4ca899bf3b9554497e8f0`；`SHA256SUMS.txt` 197 字节，SHA-256 `910be1a27a1adef7b79e933127a3e7ab9faeb1ca4b61edafa6f80fed77a1bd41`。三个附件匿名下载均 HTTP 200、逐字节匹配。
+- 自建索引追加 1.2.3：`publishTimestamp` 1796840078 来自实际 Release 时间，`source.commit` 固定为 `753d0c6b5e81e16548f36df8c661c66a44784144`，`engines.dsh` 与包内声明一致；历史条目不改写。
+- **npm 1.2.3 已公开发布**：发布的是 GitHub 的同一个冻结 tarball，registry 时间 `2026-12-09T18:16:36.896Z`，`latest` 已指向 1.2.3；匿名下载 825224 字节、SHA-256 与 GitHub 附件完全一致；`shasum`（SHA-1）`80405a6af68fe8372b140c9a18f76aac2769a694`、`integrity` `sha512-D4xbzXp5Unt6c86VJZRbkJUTfJQUtXS9jaM+ap6AmnK7nJYGsFt4+CtpF/egNU1DJdT7CetKFiNvfjTijkWgpA==`、18 个文件、解包 2116414 字节。
+- 在独立临时 `DSH_HOME` 的空 profile 中，用 npm 固定版本、README 的标签 spec、公开下载的 tarball 三条路线安装，均得到 1.2.3，浏览器 bundle SHA-256 全部等于 `66458b97…`。不改日常 profile、不发起模型请求。
+- 未新增真机截图：本版只改标题行按钮与高度策略，沿用 1.2.2 的真实截图；桌面 profile 已由用户确认安装 1.2.3，刷新后自行验收按钮手感。
+- [结构化发布回执](<evidence/public-release-123-result.json>)。
+
 ## 1.2.2：阅读框自适应高度与翻页从第一行开始（2026-12-02）
 
 - 范围：阅读框不再固定 `min(60vh, 32em)` 高度，改为高度跟正文走、上限 `70vh`——短页不留空白，长页在框内滚动；点「下一段」时正文换了内容就把框内滚动位置回到页首，新的一页从第一行开始；翻页途中上一页正文留在原处直到新段落就绪，不会先闪一行「正在读取」把框缩矮、让外层滚动位置被夹取。框内的书名、章节、进度与「下一段」布局不变。

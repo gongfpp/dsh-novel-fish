@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "version": "1.2.3",
+  "publishedAt": "2026-12-09T18:14:38Z",
+  "tag": {
+    "name": "v1.2.3",
+    "commit": "753d0c6b5e81e16548f36df8c661c66a44784144",
+    "annotated": true
+  },
+  "ci": {
+    "runId": 48357157701,
+    "jobs": {
+      "verify": "success"
+    }
+  },
+  "assets": [
+    {
+      "name": "gongfpp-dsh-novel-fish-1.2.3.tgz",
+      "bytes": 825224,
+      "sha256": "f1e2cc151710cf1400d8941a3836e932f84019357ea73217cd17f2c81085621a",
+      "anonymousDownload": "200"
+    },
+    {
+      "name": "dsh-novel-fish-source-1.2.3.zip",
+      "bytes": 4390527,
+      "sha256": "66945b567648113a03ea6f7b0a3997135b8a231d1dc4ca899bf3b9554497e8f0",
+      "anonymousDownload": "200"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "bytes": 197,
+      "sha256": "910be1a27a1adef7b79e933127a3e7ab9faeb1ca4b61edafa6f80fed77a1bd41",
+      "anonymousDownload": "200"
+    }
+  ],
+  "npm": {
+    "package": "@gongfpp/dsh-novel-fish",
+    "version": "1.2.3",
+    "latest": true,
+    "publishedAt": "2026-12-09T18:16:36.896Z",
+    "shasum": "80405a6af68fe8372b140c9a18f76aac2769a694",
+    "integrity": "sha512-D4xbzXp5Unt6c86VJZRbkJUTfJQUtXS9jaM+ap6AmnK7nJYGsFt4+CtpF/egNU1DJdT7CetKFiNvfjTijkWgpA==",
+    "fileCount": 18,
+    "unpackedSize": 2116414,
+    "tarballMatchesGithubAsset": true
+  },
+  "bundle": {
+    "bytes": 1344132,
+    "sha256": "66458b97b352915aebd562bcb701b08accb52d6438939a9664c6356d27b2e214"
+  },
+  "tests": {
+    "total": 169,
+    "pass": 168,
+    "fail": 0,
+    "skipped": 1
+  },
+  "indexEntry": {
+    "publishTimestamp": 1796840078,
+    "sourceCommit": "753d0c6b5e81e16548f36df8c661c66a44784144",
+    "enginesDsh": ">=0.2.1-rc.2 <0.3.0-0"
+  },
+  "installRoutes": [
+    {
+      "route": "npm:@gongfpp/dsh-novel-fish@1.2.3",
+      "version": "1.2.3",
+      "bundleSha256": "66458b97…"
+    },
+    {
+      "route": "github:gongfpp/dsh-novel-fish#v1.2.3",
+      "version": "1.2.3",
+      "bundleSha256": "66458b97…"
+    },
+    {
+      "route": "local tarball gongfpp-dsh-novel-fish-1.2.3.tgz",
+      "version": "1.2.3",
+      "bundleSha256": "66458b97…"
+    }
+  ],
+  "boundaries": [
+    "未重拍真机截图：本版只改标题行按钮与高度策略，沿用 1.2.2 的真实截图；README 图注不绑定版本号。",
+    "桌面 profile 已安装 1.2.3（用户确认），客户端半需刷新页面后生效；本轮没有桌面 app 的方框实拍。",
+    "市场卡片截图与目录信息取决于上游索引重建，本回执不声称已生效。"
+  ]
+}
