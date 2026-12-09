@@ -242,10 +242,14 @@ function bodyFixture() {
   dom.window.document.querySelector('[data-variant="think"]').append(marker)
   let Body
   const continues = []
-  const store = { continuePassage: (key, type) => { continues.push([key, type]); return Promise.resolve() } }
+  const previouss = []
+  const store = {
+    continuePassage: (key, type) => { continues.push([key, type]); return Promise.resolve() },
+    previousPassage: (key, type) => { previouss.push([key, type]); return Promise.resolve() },
+  }
   const ctx = { slots: { inject: (_key, fn) => fn(), register: (_options, component) => { Body = component; return () => {} } }, effect: () => {} }
   registerChatAdapter(ctx, store, React, 'novel')
-  return { dom, marker, Body, continues }
+  return { dom, marker, Body, continues, previouss }
 }
 
 test('纯文本小说和章节位于原思考后的分隔线下；重挂载和流式更新不读取', async () => {
@@ -278,6 +282,8 @@ test('纯文本小说和章节位于原思考后的分隔线下；重挂载和�
     assert.equal(view.root.findByProps({ 'data-novel-chapter': true }).children.join(''), '第一章')
     assert.equal(view.root.findByProps({ 'data-novel-progress': true }).children.join(''), 'chat.progress')
     assert.equal(view.root.findByProps({ 'data-novel-next': true }).children.join(''), 'chat.next')
+    assert.equal(view.root.findByProps({ 'data-novel-prev': true }).children.join(''), 'chat.previous')
+    assert.equal(view.root.findByProps({ 'data-novel-prev': true }).props.disabled, true, '第一页没有更早的段落')
     assert.equal(view.root.findAllByType('hr').length, 0, '方框内不再有分隔线')
     assert.equal(view.root.findAllByType('a').length, 0, '阅读区不出现任何链接或版权文字')
     assert.equal(view.toJSON().children[0].props['data-novel-original'], true)
@@ -547,5 +553,30 @@ test('换页把正文滚回页首，读者不会从新段落中间开始；同�
     passageNode.scrollTop = 90
     await act(async () => { view.update(React.createElement(Body, props(status))) })
     assert.equal(passageNode.scrollTop, 90, '同一页的设置或流式更新不重置阅读位置')
+  } finally { await act(async () => view?.unmount()); dom.window.close() }
+})
+
+test('上一段按钮在首段禁用，有更早的页时点击退回', async () => {
+  const { dom, marker, Body, previouss } = bodyFixture()
+  const settings = { enabled: true, currentBookId: 'book', targetTypes: ['reasoning'] }
+  let status = { kind: 'ready', index: 0, passage: { text: '第一页' } }
+  const book = { id: 'book', title: '书甲', segmentCount: 9, progress: 1 }
+  const props = {
+    text: 'ORIGINAL MODEL THOUGHT', running: false, sessionId: 'session-a',
+    useNovelSettings: selector => selector(settings),
+    useNovelPassages: selector => selector({ [passageSnapshotKey('book', readingKey('session-a', '14:assistant-step1:1'))]: status }),
+    useNovelState: selector => selector({ books: [book] }),
+    renderFactorySlot: (name, input) => React.createElement('p', null, input.text), t: key => key,
+  }
+  let view
+  try {
+    await act(async () => { view = TestRenderer.create(React.createElement(Body, props), { createNodeMock: () => marker }) })
+    assert.equal(view.root.findByProps({ 'data-novel-prev': true }).props.disabled, true)
+    status = { kind: 'ready', index: 2, passage: { text: '第三页' } }
+    await act(async () => view.update(React.createElement(Body, props)))
+    const previous = view.root.findByProps({ 'data-novel-prev': true })
+    assert.equal(previous.props.disabled, false)
+    await act(async () => { previous.props.onClick() })
+    assert.deepEqual(previouss, [[readingKey('session-a', '14:assistant-step1:1'), 'reasoning']])
   } finally { await act(async () => view?.unmount()); dom.window.close() }
 })

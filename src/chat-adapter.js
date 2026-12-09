@@ -1,6 +1,7 @@
 import { passageSnapshotKey } from './store.js'
 import {
-  BOX_STYLE, CHAPTER_STYLE, HEADER_STYLE, META_STYLE, NEXT_STYLE, PASSAGE_STYLE, TITLE_STYLE, novelContent,
+  BOX_STYLE, CHAPTER_STYLE, DISABLED_STYLE, HEADER_STYLE, META_STYLE, NAV_STYLE, NEXT_STYLE, PASSAGE_STYLE,
+  TITLE_STYLE, novelContent,
 } from './novel-content.js'
 
 const THOUGHT = '[data-chat-flow-kind="assistant-step"] [data-variant="think"]'
@@ -117,6 +118,8 @@ export function registerChatAdapter(ctx, store, React, locale) {
           if (signature !== record.signature) {
             renderPlainAppend(record.append, model, () => {
               void store.continuePassage(readingKey(id), id.type)
+            }, () => {
+              void store.previousPassage(readingKey(id), id.type)
             }, t)
             record.signature = signature
           }
@@ -260,16 +263,22 @@ function createBody(React, store) {
           h('span', { 'data-novel-label': true, style: TITLE_STYLE }, model.label),
           model.chapter ? h('span', { 'data-novel-chapter': true, style: CHAPTER_STYLE }, model.chapter) : null,
           model.meta ? h('span', { 'data-novel-progress': true, style: META_STYLE }, model.meta) : null,
-          model.canContinue ? h('button', {
-            type: 'button', 'data-novel-next': true, style: NEXT_STYLE,
-            onClick: () => { void store.continuePassage(readingKey(identity), identity.type) },
-          }, t('chat.next')) : null),
+          h('span', { style: NAV_STYLE },
+            h('button', {
+              type: 'button', 'data-novel-prev': true, disabled: !model.canPrevious,
+              style: model.canPrevious ? NEXT_STYLE : DISABLED_STYLE,
+              onClick: () => { if (model.canPrevious) void store.previousPassage(readingKey(identity), identity.type) },
+            }, t('chat.previous')),
+            model.canContinue ? h('button', {
+              type: 'button', 'data-novel-next': true, style: NEXT_STYLE,
+              onClick: () => { void store.continuePassage(readingKey(identity), identity.type) },
+            }, t('chat.next')) : null)),
         h('div', { ref: passageRef, 'data-novel-passage': model.index, role: model.role, style: PASSAGE_STYLE,
           tabIndex: model.index ? 0 : undefined, 'aria-label': model.label }, model.text)),
     )
   }
 }
-function renderPlainAppend(element, model, onNext, t) {
+function renderPlainAppend(element, model, onNext, onPrevious, t) {
   Object.assign(element.style, BOX_STYLE)
   const header = document.createElement('div')
   Object.assign(header.style, HEADER_STYLE)
@@ -292,6 +301,16 @@ function renderPlainAppend(element, model, onNext, t) {
     meta.textContent = model.meta
     header.append(meta)
   }
+  const nav = document.createElement('span')
+  Object.assign(nav.style, NAV_STYLE)
+  const previous = document.createElement('button')
+  previous.type = 'button'
+  previous.setAttribute('data-novel-prev', '')
+  previous.disabled = !model.canPrevious
+  Object.assign(previous.style, model.canPrevious ? NEXT_STYLE : DISABLED_STYLE)
+  previous.textContent = t('chat.previous')
+  previous.addEventListener('click', () => { if (model.canPrevious) onPrevious?.() })
+  nav.append(previous)
   if (model.canContinue) {
     const next = document.createElement('button')
     next.type = 'button'
@@ -299,8 +318,9 @@ function renderPlainAppend(element, model, onNext, t) {
     Object.assign(next.style, NEXT_STYLE)
     next.textContent = t('chat.next')
     next.addEventListener('click', () => onNext?.())
-    header.append(next)
+    nav.append(next)
   }
+  header.append(nav)
   const content = document.createElement('div')
   Object.assign(content.style, PASSAGE_STYLE)
   if (model.index) {

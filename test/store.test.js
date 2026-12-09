@@ -639,3 +639,18 @@ test('continuePassage 对未读区域等同首次读取，并遵守停读与切�
   assert.equal((await store.continuePassage('A')).passage.text, 'X', '切书后从新书自己的进度续读')
   store.dispose()
 })
+
+test('previousPassage 从当前页退回上一段，第一页保持不动', async () => {
+  const { store, storage } = makeStore()
+  await store.ready
+  assert.equal((await store.claimPassage('A')).passage.text, 'A')
+  assert.equal((await store.continuePassage('A')).passage.text, 'B')
+  assert.equal(storage.books.get('book-a').progress, 2)
+  assert.equal((await store.previousPassage('A')).passage.text, 'A')
+  assert.equal(storage.books.get('book-a').progress, 1, '退回后进度同步倒退')
+  const first = await store.previousPassage('A')
+  assert.equal(first.passage.text, 'A', '第一页没有再往前的段落')
+  assert.equal(storage.books.get('book-a').progress, 1)
+  assert.equal((await store.previousPassage('B')).kind, 'empty', '没有内容的区域不凭空生成页')
+  store.dispose()
+})

@@ -193,7 +193,7 @@ export class NovelStore {
 
   /** Reopening a region shows the passage it already holds; a first expansion reads the next one. */
   async claimPassage(stepKey, targetType = 'reasoning') {
-    return this.#readPassage(stepKey, targetType, false)
+    return this.#readPassage(stepKey, targetType, 'claim')
   }
 
   /**
@@ -203,10 +203,15 @@ export class NovelStore {
    * continue inside the same native row.
    */
   async continuePassage(stepKey, targetType = 'reasoning') {
-    return this.#readPassage(stepKey, targetType, true)
+    return this.#readPassage(stepKey, targetType, 'next')
   }
 
-  async #readPassage(stepKey, targetType, advance) {
+  /** 上一段：只从当前方框显示的那一页往回退，第一页没有更早的段落。 */
+  async previousPassage(stepKey, targetType = 'reasoning') {
+    return this.#readPassage(stepKey, targetType, 'previous')
+  }
+
+  async #readPassage(stepKey, targetType, mode) {
     if (this.disposed) return EMPTY_STATUS
     let generation = this.cacheGeneration
     const requestKey = `${generation}\u0000${targetType}\u0000${stepKey}`
@@ -224,7 +229,9 @@ export class NovelStore {
       if (!bookId) return EMPTY_STATUS
       const existing = this.getPassageStatus(bookId, stepKey)
       if (existing.kind === 'end') return existing
-      if (!advance && existing.kind === 'ready') return existing
+      if (mode === 'claim' && existing.kind === 'ready') return existing
+      // 没有可回退的段落时保持原样，不把空状态当成一次新的读取。
+      if (mode === 'previous' && existing.kind !== 'ready') return existing
       // 翻页时先写「正在读取」会把框缩成一行，外层滚动容器随之夹到低，读者刚看到
       // 的位置会被顶走。上一页正文留在原地，新段落就绪后一次替换。
       if (existing.kind !== 'ready') {
@@ -234,10 +241,13 @@ export class NovelStore {
       for (let attempt = 0; attempt < 32; attempt++) {
         if (!this.#canRead(generation, targetType)) return EMPTY_STATUS
         const book = this.state.books.find(item => item.id === bookId)
-        if (!book || book.progress >= book.segmentCount) {
+        if (!book) return EMPTY_STATUS
+        const index = mode === 'previous' ? existing.index - 1 : book.progress
+        if (mode === 'previous') {
+          if (index < 0) return existing
+        } else if (book.progress >= book.segmentCount) {
           return this.#writePassageStatus(bookId, stepKey, { kind: 'end', bookId })
         }
-        const index = book.progress
         const passage = await this.storage.getSegment(bookId, index)
         if (!passage?.text) throw new Error('当前段落为空或已损坏')
         if (!this.#canRead(generation, targetType)) return EMPTY_STATUS

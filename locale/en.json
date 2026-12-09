@@ -16,6 +16,7 @@
     "readError": "The passage could not be loaded; progress did not change.",
     "end": "The book is finished.",
     "next": "Next passage",
+    "previous": "Previous passage",
     "progress": "Passage {index} / {total}",
     "retry": "Collapse and actively expand this region to retry."
   },

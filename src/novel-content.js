@@ -48,6 +48,15 @@ export const NEXT_STYLE = {
   borderRadius: '999px',
   cursor: 'pointer',
 }
+export const NAV_STYLE = {
+  display: 'flex',
+  gap: '6px',
+}
+export const DISABLED_STYLE = {
+  ...NEXT_STYLE,
+  opacity: '0.45',
+  cursor: 'default',
+}
 // 正文比原生思考更松、更亮：14px + 次级色。高度跟正文走，不留空白；
 // 上限是窗口高度的 70%，窗口越大能一次看完的段落越多，超出才在框内滚动。
 export const PASSAGE_STYLE = {
@@ -73,6 +82,7 @@ export function novelContent(status, book, t) {
       text: status.passage.text,
       index: status.index + 1,
       canContinue: true,
+      canPrevious: status.index > 0,
     }
   }
   const message = status.kind === 'loading' ? 'chat.loading' : status.kind === 'end' ? 'chat.end'

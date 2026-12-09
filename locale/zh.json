@@ -16,6 +16,7 @@
     "readError": "小说未能加载，阅读进度未改变。",
     "end": "本书已读完。",
     "next": "下一段",
+    "previous": "上一段",
     "progress": "第 {index} / {total} 段",
     "retry": "请收起后再主动展开，以重试读取。"
   },
