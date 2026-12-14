@@ -43,10 +43,12 @@ try {
     [tool, ['data-chat-call-id', 'data-tool', 'data-variant', 'data-sample']], [conversation, ['data-conversation-session']]]) {
     for (const marker of markers) assert.ok(source.includes(`"${marker}"`), `Missing host DOM marker: ${marker}`)
   }
-  const config = manager.match(/"plugins\.bundle\.config":\s*\{\s*kind:\s*"(\w+)",\s*scope:\s*"(\w+)"/)
+  // Minifiers may switch string literals between quotes and backticks, so accept both.
+  const q = '["\'`]'
+  const config = manager.match(new RegExp(`${q}plugins\\.bundle\\.config${q}:\\s*\\{\\s*kind:\\s*${q}(\\w+)${q},\\s*scope:\\s*${q}(\\w+)${q}`))
   assert.ok(config, 'Missing plugins.bundle.config declaration')
   assert.equal(config[1], 'keyed')
-  assert.match(manager, /renderSlot\("plugins\.bundle\.config",\s*\{\s*view:\s*"page"\s*\},\s*\{\s*entryKey:\s*pkg\.name/)
+  assert.match(manager, new RegExp(`renderSlot\\(${q}plugins\\.bundle\\.config${q},\\s*\\{\\s*view:\\s*${q}page${q}\\s*\\},\\s*\\{\\s*entryKey:\\s*pkg\\.name`))
   check('static host markers and bundle-config seat', 'chat/tool/conversation markers; keyed config rendered by package name with view=page')
 
   // Built-in modules live in the shipped web shell, not separate npm packages.

@@ -6,9 +6,9 @@
 
 不写会话、不发给模型、不占上下文——等 AI 思考的空档，翻一页书。
 
-**v1.2.3** · DSH Web 插件 · 数据只存本地
+**v1.3.0** · DSH Web 插件 · 数据只存本地
 
-本版在阅读框里加了「上一段」：翻多了可以退回去，第一页时按钮置灰。见 [CHANGELOG](CHANGELOG.md)。升级后请刷新所有旧页面。
+本版兼容 DSH 0.3.0-rc.1（引擎范围同时覆盖 0.2.1 起的 0.2.x 与 0.3.x），功能与 1.2.3 相同。见 [CHANGELOG](CHANGELOG.md)。升级后请刷新所有旧页面。
 
 ## 效果
 
@@ -64,15 +64,15 @@
 
 ## 安装
 
-需要 DSH Web `>=0.2.1-rc.2 <0.3.0-0`（0.2.1-rc.2 起，含 0.2.2 各 rc 与预发布版本）。
+需要 DSH Web `>=0.2.1-rc.2 <0.3.0-0` 或 `>=0.3.0-0 <0.4.0-0`（0.2.1-rc.2 起，含 0.2.2 各 rc、0.3.0-rc.1 与后续 0.3.x 预发布版本）。
 
 GitHub 固定版本安装：
 
 ```sh
-dsh plugin --profile web add github:gongfpp/dsh-novel-fish#v1.2.3
+dsh plugin --profile web add github:gongfpp/dsh-novel-fish#v1.3.0
 ```
 
-也可以从 [发布页](https://github.com/gongfpp/dsh-novel-fish/releases) 下载 `gongfpp-dsh-novel-fish-1.2.3.tgz` 后离线安装：
+也可以从 [发布页](https://github.com/gongfpp/dsh-novel-fish/releases) 下载 `gongfpp-dsh-novel-fish-1.3.0.tgz` 后离线安装：
 
 ```sh
 dsh plugin --profile web add ./gongfpp-dsh-novel-fish-1.2.2.tgz
@@ -83,7 +83,7 @@ dsh plugin --profile web add ./gongfpp-dsh-novel-fish-1.2.2.tgz
 也可以从 npm 安装固定版本：
 
 ```sh
-dsh plugin --profile web add @gongfpp/dsh-novel-fish@1.2.3
+dsh plugin --profile web add @gongfpp/dsh-novel-fish@1.3.0
 ```
 
 ## 常见问题
@@ -113,7 +113,7 @@ dsh plugin --profile web add @gongfpp/dsh-novel-fish@1.2.3
 
 ## 兼容与限制
 
-- 声明范围 `>=0.2.1-rc.2 <0.3.0-0`；旧版阅读区在 `0.2.2-alpha.2` 实拍，当前源码的设置、导入切换、进度弹窗与备份恢复在真实 `0.2.2-rc.1` 页面隔离验收；其他版本由宿主契约探针覆盖。区间是准入策略，不等于逐版本页面验收
+- 声明范围 `>=0.2.1-rc.2 <0.3.0-0 || >=0.3.0-0 <0.4.0-0`；旧版阅读区在 `0.2.2-alpha.2` 实拍，当前源码的设置、导入切换、进度弹窗与备份恢复在真实 `0.2.2-rc.1` 页面隔离验收，`0.3.0-rc.1` 上实测设置页与宿主半加载正常；其他版本由宿主契约探针覆盖。区间是准入策略，不等于逐版本页面验收
 - `conversation.chat.reasoning.body` 是 `single` 作用域插槽：本插件与官方可选包 `cot-translation` 占同一个槽，同时启用只有优先级高的那个生效，请只装一个（详见[宿主适配与插槽说明](https://github.com/gongfpp/dsh-novel-fish/blob/main/docs/host-adapter.md)）
 - 没有独立阅读页、阅读工具栏或章节跳转，阅读就发生在对话里
 - 依赖宿主公开的可访问性锚点；宿主大版本更新后如果锚点变了，插件会检测不到而不是错误追加
