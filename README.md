@@ -6,9 +6,9 @@
 
 不写会话、不发给模型、不占上下文——等 AI 思考的空档，翻一页书。
 
-**v1.3.0** · DSH Web 插件 · 数据只存本地
+**已发布版本 1.3.0** · DSH Web 插件 · 数据只存本地
 
-本版兼容 DSH 0.3.0-rc.1（引擎范围同时覆盖 0.2.1 起的 0.2.x 与 0.3.x），功能与 1.2.3 相同。见 [CHANGELOG](CHANGELOG.md)。升级后请刷新所有旧页面。
+1.3.0 已适配 DSH 0.3。本分支的导入与书库恢复修复见 [未发布变更](CHANGELOG.md#未发布)。升级后请刷新同站点的所有旧页面。
 
 ## 效果
 
@@ -18,7 +18,7 @@
 
 ![真实 DSH 设置区：书库、阅读类型与标题](docs/evidence/settings-121.png)
 
-两图来自同一次真实运行，连读的第 [2 页](https://github.com/gongfpp/dsh-novel-fish/blob/main/docs/evidence/reading-box-121-2.png)与第 [3 页](https://github.com/gongfpp/dsh-novel-fish/blob/main/docs/evidence/reading-box-121-3.png)也一并保留。安装版本、窗口尺寸与每页进度见 [截图记录](https://github.com/gongfpp/dsh-novel-fish/blob/main/docs/evidence/release-121-screenshots.json)。
+两图来自同一次真实运行，连读的第 [2 页](docs/evidence/reading-box-121-2.png)与第 [3 页](docs/evidence/reading-box-121-3.png)也一并保留。安装版本、窗口尺寸与每页进度见 [截图记录](https://github.com/gongfpp/dsh-novel-fish/blob/main/docs/evidence/release-121-screenshots.json)。
 
 ## 它能做什么
 
@@ -113,7 +113,7 @@ dsh plugin --profile web add @gongfpp/dsh-novel-fish@1.3.0
 
 ## 兼容与限制
 
-- 声明范围 `>=0.2.1-rc.2 <0.3.0-0 || >=0.3.0-0 <0.4.0-0`。旧版阅读区在 `0.2.2-alpha.2` 实拍。设置、导入切换、进度弹窗与备份恢复曾在真实 `0.2.2-rc.1` 页面隔离验收，`0.3.0-rc.1` 实测了设置页与宿主半加载。宿主契约探针只验证传入的安装版本，CI 固定运行 `0.2.2-rc.1`。
+- 声明范围 `>=0.2.1-rc.2 <0.3.0-0 || >=0.3.0-0 <0.4.0-0`。旧版阅读区在 `0.2.2-alpha.2` 实拍。设置、导入切换、进度弹窗与备份恢复曾在 `0.2.2-rc.1` 真实页面隔离验收。1.3.0 在 `0.3.0-rc.1` 验证了设置页、宿主加载与思考区追加阅读框。CI 的宿主契约探针固定运行 `0.2.2-rc.1`。
 - `conversation.chat.reasoning.body` 是 `single` 作用域插槽：本插件与官方可选包 `cot-translation` 占同一个槽，同时启用只有优先级高的那个生效，请只装一个（详见[宿主适配与插槽说明](https://github.com/gongfpp/dsh-novel-fish/blob/main/docs/host-adapter.md)）
 - 没有独立阅读页、阅读工具栏或章节跳转，阅读就发生在对话里
 - 依赖宿主公开的可访问性锚点；宿主大版本更新后如果锚点变了，插件会检测不到而不是错误追加
@@ -131,7 +131,7 @@ dsh plugin --profile web add @gongfpp/dsh-novel-fish@1.3.0
 ## 相关插件
 
 - **[谢谢卡尔 · dsh-thanks-carl](https://github.com/gongfpp/dsh-thanks-carl)** — 任务完成后让卡尔从屏幕边缘探头道谢，顺带提醒喝水、吃饭、休息；纯本地，不调用模型。
-- **[每轮扣款语音播报 · dsh-cost-voice](https://github.com/gongfpp/dsh-cost-voice)** — 每轮结束用支付宝或「大白饭」的声音报一句本轮花了多少钱。
+- **[大白饭到账语音播报 · dsh-cost-voice](https://github.com/gongfpp/dsh-cost-voice)** — 每轮结束用大白饭或支付宝音色播报本轮估算花费。
 
 ## 开发
 
