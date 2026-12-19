@@ -3,3 +3,5 @@ allowBuilds:
   core-js: false
   es5-ext: false
   esbuild: false
+overrides:
+  'epubjs>@xmldom/xmldom': '0.9.12'

@@ -46,8 +46,7 @@ export class IndexedDbStorage {
     const db = await this.#open()
     const tx = db.transaction(['books', 'settings'], 'readonly')
     const done = transactionDone(tx)
-    const stored = await readLibrary(tx)
-    await done
+    const [stored] = await Promise.all([readLibrary(tx), done])
     return stored
   }
 
@@ -264,8 +263,8 @@ export class IndexedDbStorage {
     const db = await this.#open()
     const tx = db.transaction('segments', 'readonly')
     const done = transactionDone(tx)
-    const result = await requestResult(tx.objectStore('segments').get(`${bookId}:${index}`))
-    await done
+    const record = requestResult(tx.objectStore('segments').get(`${bookId}:${index}`))
+    const [result] = await Promise.all([record, done])
     if (!result) return null
     const { id: _id, bookId: _bookId, index: _index, ...segment } = result
     return segment

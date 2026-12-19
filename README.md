@@ -18,7 +18,7 @@
 
 ![真实 DSH 设置区：书库、阅读类型与标题](docs/evidence/settings-121.png)
 
-两图来自同一次真实运行，连读的第 [2 页](docs/evidence/reading-box-121-2.png)与第 [3 页](docs/evidence/reading-box-121-3.png)也一并保留；安装版本、窗口尺寸与每页进度记在 [release-121-screenshots.json](docs/evidence/release-121-screenshots.json)。
+两图来自同一次真实运行，连读的第 [2 页](https://github.com/gongfpp/dsh-novel-fish/blob/main/docs/evidence/reading-box-121-2.png)与第 [3 页](https://github.com/gongfpp/dsh-novel-fish/blob/main/docs/evidence/reading-box-121-3.png)也一并保留。安装版本、窗口尺寸与每页进度见 [截图记录](https://github.com/gongfpp/dsh-novel-fish/blob/main/docs/evidence/release-121-screenshots.json)。
 
 ## 它能做什么
 
@@ -32,7 +32,7 @@
 - v1.2.2：阅读框跟着正文高度走，短页不留白、长页在框内滚动；点「下一段」新页从第一行开始，框和下方内容都不移动
 - v1.2.1：方框右上角「下一段」直接翻页，不用换区域；章节名与进度跟随正文
 - v1.2.0：同源多页面共享进度与设置，导入完成后可一键切到新书；支持调整下一段、回退和从头开始
-- v1.2.0：导出 JSON 备份，可在其他浏览器合并恢复正文、进度、选书与阅读设置；恢复只合并书籍，不覆盖本机阅读设置
+- v1.2.0：导出 JSON 备份，可在其他浏览器合并恢复正文与进度。本机未选书时沿用备份里的当前书，原有阅读设置保留
 
 ## 开始读
 
@@ -75,7 +75,7 @@ dsh plugin --profile web add github:gongfpp/dsh-novel-fish#v1.3.0
 也可以从 [发布页](https://github.com/gongfpp/dsh-novel-fish/releases) 下载 `gongfpp-dsh-novel-fish-1.3.0.tgz` 后离线安装：
 
 ```sh
-dsh plugin --profile web add ./gongfpp-dsh-novel-fish-1.2.2.tgz
+dsh plugin --profile web add ./gongfpp-dsh-novel-fish-1.3.0.tgz
 ```
 
 `web` 是 profile 名称，用别的 profile 时替换。
@@ -113,7 +113,7 @@ dsh plugin --profile web add @gongfpp/dsh-novel-fish@1.3.0
 
 ## 兼容与限制
 
-- 声明范围 `>=0.2.1-rc.2 <0.3.0-0 || >=0.3.0-0 <0.4.0-0`；旧版阅读区在 `0.2.2-alpha.2` 实拍，当前源码的设置、导入切换、进度弹窗与备份恢复在真实 `0.2.2-rc.1` 页面隔离验收，`0.3.0-rc.1` 上实测设置页与宿主半加载正常；其他版本由宿主契约探针覆盖。区间是准入策略，不等于逐版本页面验收
+- 声明范围 `>=0.2.1-rc.2 <0.3.0-0 || >=0.3.0-0 <0.4.0-0`。旧版阅读区在 `0.2.2-alpha.2` 实拍。设置、导入切换、进度弹窗与备份恢复曾在真实 `0.2.2-rc.1` 页面隔离验收，`0.3.0-rc.1` 实测了设置页与宿主半加载。宿主契约探针只验证传入的安装版本，CI 固定运行 `0.2.2-rc.1`。
 - `conversation.chat.reasoning.body` 是 `single` 作用域插槽：本插件与官方可选包 `cot-translation` 占同一个槽，同时启用只有优先级高的那个生效，请只装一个（详见[宿主适配与插槽说明](https://github.com/gongfpp/dsh-novel-fish/blob/main/docs/host-adapter.md)）
 - 没有独立阅读页、阅读工具栏或章节跳转，阅读就发生在对话里
 - 依赖宿主公开的可访问性锚点；宿主大版本更新后如果锚点变了，插件会检测不到而不是错误追加
@@ -142,6 +142,6 @@ pnpm verify   # 构建浏览器 bundle 并跑全量测试
 
 真实宿主集成测试需要把 `HOST_ROOT` 指向已安装的 DSH；CI 里已包含宿主契约探针作业。
 
-`scripts/test-browser-samples.mjs` 用真实 bundle、真实 IndexedDB 和双页面验证阅读、迁移、进度与恢复，原语为测试替身；通过 `PLAYWRIGHT_MODULE`、`REACT_DOM_MODULE` 指向已有依赖，不自动安装浏览器。
+`pnpm verify` 的回归测试覆盖阅读、书库迁移与备份恢复。早期双页面脚本 `scripts/test-browser-samples.mjs` 仍引用已移除的样书文件和界面，需要更新后才能运行。
 
 `scripts/test-browser-host.mjs` 是手动开启的真实页面验收：设置 `GUI_URL`、`INSTALLED_PLUGIN_ROOT`、`PLAYWRIGHT_MODULE`，可用 `CHROME_EXECUTABLE` 指定浏览器。它只在独立浏览器中替换该插件的网络响应，不安装插件、不重启、不发模型消息。受认证保护的页面可指定 `AGENT_CDP_URL` 复用已登录 agent 浏览器的当前 GUI Cookie（仅内存，不输出或保存）；书库使用全新的隔离数据库。`CAPTURE_HOST` 可指定设置区截图路径。

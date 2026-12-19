@@ -25,3 +25,21 @@ test('IndexedDB stores metadata/settings separately from lazily-read passage rec
     storage.close()
   }
 })
+
+test('aborted IndexedDB reads report one rejection to the caller', async () => {
+  const storage = new IndexedDbStorage(new IDBFactory(), IDBKeyRange)
+  try {
+    await storage.load()
+    const transaction = storage.database.transaction.bind(storage.database)
+    storage.database.transaction = (...args) => {
+      const tx = transaction(...args)
+      queueMicrotask(() => tx.abort())
+      return tx
+    }
+
+    await assert.rejects(storage.load())
+    await assert.rejects(storage.getSegment('book-test', 0))
+  } finally {
+    storage.close()
+  }
+})
