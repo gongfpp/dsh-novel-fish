@@ -15,7 +15,8 @@ export function settingsPatch(value = {}) {
   return patch
 }
 
-export function normalizeSettings(value = {}, books = []) {
+export function normalizeSettings(value, books = []) {
+  value ??= {}
   return {
     enabled: typeof value.enabled === 'boolean' ? value.enabled : true,
     currentBookId: books.some(book => book.id === value.currentBookId) ? value.currentBookId : null,
