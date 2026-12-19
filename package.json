@@ -48,7 +48,7 @@
   ],
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node --test test/*.test.js",
+    "test": "node --test test/*.test.js tests/*.test.js",
     "verify": "pnpm run build && pnpm test",
     "pack": "pnpm pack"
   },
