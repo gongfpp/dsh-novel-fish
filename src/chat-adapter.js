@@ -13,6 +13,11 @@ const EMPTY = Object.freeze({ kind: 'empty' })
 const IDENTITY_ATTRIBUTES = ['data-chat-flow-kind', 'data-chat-node-key', 'data-chat-call-id', 'data-conversation-session', 'data-tool', 'data-sample']
 const IDENTITY_SET = new Set(IDENTITY_ATTRIBUTES)
 const OBSERVED_ATTRIBUTES = ['data-shimmer-text', 'aria-expanded', 'data-state', ...IDENTITY_ATTRIBUTES]
+// 滚轮翻页：累计到一定像素才翻一段，触控板惯性的一次手势只翻一段；
+// 大格滚轮在锁定后仍可按节拍继续翻页。阈值都以规范化后的像素计。
+const WHEEL_TURN = 60
+const WHEEL_REST = 160
+const WHEEL_LOCK = 260
 
 /** DSH 0.2.1 窄适配：保留原生控件和正文，只改标题文字并追加本地纯文本。 */
 export function registerChatAdapter(ctx, store, React, locale) {
@@ -27,6 +32,7 @@ export function registerChatAdapter(ctx, store, React, locale) {
     const pending = new Map()
     const view = document.defaultView
     let disposed = false
+    let wheel = null
 
     const restore = root => {
       const record = decorated.get(root)
@@ -178,6 +184,70 @@ export function registerChatAdapter(ctx, store, React, locale) {
       if (view?.requestAnimationFrame) intent.frame = view.requestAnimationFrame(verify)
       else queueMicrotask(verify)
     }
+    const resetWheel = () => {
+      if (!wheel) return
+      view?.clearTimeout(wheel.restTimer)
+      wheel = null
+    }
+    const onWheel = event => {
+      if (disposed || !event.isTrusted || event.defaultPrevented || event.ctrlKey) return
+      const settings = store.getSettingsSnapshot()
+      if (!settings.enabled || settings.wheelPaging !== true) return
+      const target = event.target instanceof Element ? event.target : event.target?.parentElement
+      const passage = target?.closest('[data-novel-passage]')
+      const holder = passage?.closest('[data-novel-append]')
+      if (!passage || !holder) return
+      const raw = Number(event.deltaY) || 0
+      if (!raw || Math.abs(raw) < Math.abs(Number(event.deltaX) || 0)) return
+      const delta = raw * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? passage.clientHeight || 1 : 1)
+      const direction = delta > 0 ? 1 : -1
+      // 正文本身还能滚时先交给浏览器原生滚动，滚到边界才翻到下一段。
+      const scrolling = direction > 0
+        ? passage.scrollTop + passage.clientHeight < passage.scrollHeight - 1
+        : passage.scrollTop > 1
+      if (scrolling) {
+        if (wheel?.holder === holder) resetWheel()
+        return
+      }
+      const id = identityOf(passage)
+      const control = holder.querySelector(direction > 0 ? '[data-novel-next]' : '[data-novel-prev]')
+      // 到书首尾或没有对应按钮时把滚轮交还页面，不拦住用户继续滚动对话。
+      if (!id || !control || control.disabled) return
+      // 翻页区里的滚轮归阅读框所有，等下次翻页节拍时也不让对话页跟着动。
+      event.preventDefault()
+      const now = Date.now()
+      const amount = Math.abs(delta)
+      const discrete = event.deltaMode !== 0 || amount >= 50
+      if (!wheel || wheel.holder !== holder || wheel.direction !== direction || now - wheel.lastAt > WHEEL_REST) {
+        resetWheel()
+        wheel = { holder, id, direction, amount: 0, turned: false, lastTurn: 0, lastAt: now, restTimer: null }
+      }
+      const state = wheel
+      state.id = id
+      state.lastAt = now
+      view?.clearTimeout(state.restTimer)
+      state.restTimer = view?.setTimeout(() => {
+        if (wheel !== state) return
+        // 到边界后，一次手势没攒够阈值就停下（例如一格 53px 的鼠标滚轮、
+        // 或只剩最后一小截的触控板滑动）时也翻一段，否则这些滚轮会被吞掉，
+        // 读者在页尾反复小幅滚动却始终翻不过去。
+        const leftover = !state.turned && state.amount > 0
+        state.turned = false
+        state.amount = 0
+        state.restTimer = null
+        if (!leftover) return
+        if (state.direction > 0) void store.continuePassage(readingKey(state.id), state.id.type)
+        else void store.previousPassage(readingKey(state.id), state.id.type)
+      }, WHEEL_REST)
+      if (state.turned && (!discrete || now - state.lastTurn < WHEEL_LOCK)) return
+      state.amount += amount
+      if (state.amount < WHEEL_TURN) return
+      state.amount = 0
+      state.turned = true
+      state.lastTurn = now
+      if (direction > 0) void store.continuePassage(readingKey(id), id.type)
+      else void store.previousPassage(readingKey(id), id.type)
+    }
     const observer = new MutationObserver(records => {
       for (const record of records) {
         if (record.type === 'childList' || (record.type === 'attributes' && IDENTITY_SET.has(record.attributeName))) {
@@ -191,6 +261,7 @@ export function registerChatAdapter(ctx, store, React, locale) {
       attributeFilter: OBSERVED_ATTRIBUTES })
     document.addEventListener('click', activate, true)
     document.addEventListener('keydown', activate, true)
+    document.addEventListener('wheel', onWheel, { capture: true, passive: false })
     const stopSettings = store.subscribeSettings(refresh)
     const stopPassages = store.subscribePassages(refresh)
     refresh()
@@ -199,6 +270,8 @@ export function registerChatAdapter(ctx, store, React, locale) {
       observer.disconnect(); stopSettings(); stopPassages()
       document.removeEventListener('click', activate, true)
       document.removeEventListener('keydown', activate, true)
+      document.removeEventListener('wheel', onWheel, true)
+      resetWheel()
       if (queued && queued.frame !== null && view?.cancelAnimationFrame) view.cancelAnimationFrame(queued.frame)
       queued = null
       for (const intent of pending.values()) if (intent.frame !== null) view.cancelAnimationFrame(intent.frame)

@@ -39,11 +39,13 @@ export function validateBackup(value) {
   })
   const input = value.settings
   if (typeof input.enabled !== 'boolean' || typeof input.continueOnReopen !== 'boolean'
+    || (input.wheelPaging !== undefined && typeof input.wheelPaging !== 'boolean')
     || typeof input.mainTitle !== 'string' || input.mainTitle.length > 4096
     || typeof input.extraTitle !== 'string' || input.extraTitle.length > 4096
     || !Array.isArray(input.targetTypes) || input.targetTypes.some(type => !TARGET_TYPES.includes(type))
     || (input.currentBookId !== null && !ids.has(input.currentBookId))) invalid()
   const settings = Object.fromEntries(Object.keys(DEFAULT_SETTINGS).map(key => [key, input[key]]))
   settings.targetTypes = [...new Set(settings.targetTypes)]
+  settings.wheelPaging = input.wheelPaging === true
   return { format: BACKUP_FORMAT, version: 1, books, settings }
 }

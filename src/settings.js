@@ -105,13 +105,14 @@ export function createSettingsRow(React, { Switch, Button, Input, Menu, Modal, I
     )
   }
 
-  function SettingsRow({ t, useNovelState, useNovelUi, onSetOption, onSetNotice, onSelectBook, onDeleteBook, onImportFile, onSetProgress, onExportBackup, onReadBackup, onRestoreBackup, sampleBooks = [] }) {
+  function SettingsRow({ t, useNovelState, useNovelUi, onSetOption, onSetNotice, onSelectBook, onDeleteBook, onImportFile, onSetProgress, onListChapters, onExportBackup, onReadBackup, onRestoreBackup, sampleBooks = [] }) {
     const state = useNovelState(value => value)
     const ui = useNovelUi(value => value)
     const [busy, setBusy] = React.useState(false)
     const [savingTypes, setSavingTypes] = React.useState(false)
     const [savingEnabled, setSavingEnabled] = React.useState(false)
     const [savingContinue, setSavingContinue] = React.useState(false)
+    const [savingWheel, setSavingWheel] = React.useState(false)
     const [removeBook, setRemoveBook] = React.useState(null)
     const [removeError, setRemoveError] = React.useState(null)
     const [bookInfoOpen, setBookInfoOpen] = React.useState(false)
@@ -120,7 +121,12 @@ export function createSettingsRow(React, { Switch, Button, Input, Menu, Modal, I
     const [nextPassage, setNextPassage] = React.useState('1')
     const [pendingBackup, setPendingBackup] = React.useState(null)
     const [dialogError, setDialogError] = React.useState(null)
+    const [chapters, setChapters] = React.useState([])
+    const [chaptersLoading, setChaptersLoading] = React.useState(false)
+    const [chaptersError, setChaptersError] = React.useState(null)
     const backupInput = React.useRef(null)
+    const wheelSaving = React.useRef(false)
+    const chapterRequest = React.useRef(0)
     const libraryAction = React.useRef(false)
     const enabling = React.useRef(false)
     const continuing = React.useRef(false)
@@ -147,6 +153,13 @@ export function createSettingsRow(React, { Switch, Button, Input, Menu, Modal, I
       setSavingContinue(true)
       try { await perform(() => onSetOption('continueOnReopen', enabled)) }
       finally { continuing.current = false; setSavingContinue(false) }
+    }
+    const setWheel = async enabled => {
+      if (disabled || wheelSaving.current) return
+      wheelSaving.current = true
+      setSavingWheel(true)
+      try { await perform(() => onSetOption('wheelPaging', enabled)) }
+      finally { wheelSaving.current = false; setSavingWheel(false) }
     }
     const setTypes = async types => {
       if (disabled || changingTypes.current) return
@@ -203,11 +216,36 @@ export function createSettingsRow(React, { Switch, Button, Input, Menu, Modal, I
       await runLibraryAction(async () => { setPendingBackup(await onReadBackup(file)) })
       input.value = ''
     }
+    // 每次打开或关闭弹窗都让上一次章节目录请求失效，避免旧书的列表晚到后盖住新弹窗。
+    const resetChapters = () => {
+      chapterRequest.current += 1
+      setChapters([])
+      setChaptersError(null)
+      setChaptersLoading(false)
+    }
+    const closeJump = () => {
+      if (busy) return
+      resetChapters()
+      setJumpBook(null)
+    }
     const openJump = () => {
+      resetChapters()
       setDialogError(null)
       setNextPassage(String(Math.min(selectedBook.progress + 1, selectedBook.segmentCount + 1)))
       setJumpBook(selectedBook)
+      if (typeof onListChapters !== 'function') return
+      const request = chapterRequest.current
+      setChaptersLoading(true)
+      void Promise.resolve().then(() => onListChapters(selectedBook.id)).then(list => {
+        if (chapterRequest.current !== request) return
+        setChapters(Array.isArray(list) ? list.filter(chapter => Number.isSafeInteger(chapter?.index) && Number.isSafeInteger(chapter?.chapterIndex)) : [])
+      }, error => {
+        if (chapterRequest.current !== request) return
+        setChaptersError(errorMessage(error))
+      }).finally(() => { if (chapterRequest.current === request) setChaptersLoading(false) })
     }
+    const jumpTarget = Number(nextPassage)
+    const jumpChapter = chapters.find(chapter => chapter.index + 1 === jumpTarget)?.chapterIndex
 
     return h('section', { className: 'novel-fish-settings', 'data-novel-settings': true },
       h('style', null, STYLES),
@@ -275,6 +313,10 @@ export function createSettingsRow(React, { Switch, Button, Input, Menu, Modal, I
           h('span', null, t('settings.continueOnReopen')),
           h(Switch, { checked: state.settings.continueOnReopen === true, disabled: disabled || savingContinue, label: t('settings.continueOnReopen'), onChange: enabled => { void setContinue(enabled) } }),
         ),
+        h('div', { className: 'novel-fish-row' },
+          h('span', null, t('settings.wheelPaging')),
+          h(Switch, { checked: state.settings.wheelPaging === true, disabled: disabled || savingWheel, label: t('settings.wheelPaging'), onChange: enabled => { void setWheel(enabled) } }),
+        ),
       ),
       h('section', { className: 'novel-fish-section' },
         h('h3', null, t('settings.appearance')),
@@ -291,21 +333,38 @@ export function createSettingsRow(React, { Switch, Button, Input, Menu, Modal, I
       ui.notice ? h('div', { role: 'status', 'data-novel-notice': true }, ui.notice) : null,
       jumpBook ? h(Modal, {
         open: true, title: t('settings.adjustProgress'), closeLabel: t('settings.cancel'),
-        onClose: () => { if (!busy) setJumpBook(null) },
+        onClose: closeJump,
         description: t('settings.jumpDescription', { title: jumpBook.title, total: jumpBook.segmentCount, end: jumpBook.segmentCount + 1 }),
         footer: h(React.Fragment, null,
-          h(Button, { variant: 'outline', disabled: busy, onClick: () => setJumpBook(null) }, t('settings.cancel')),
+          h(Button, { variant: 'outline', disabled: busy, onClick: closeJump }, t('settings.cancel')),
           h(Button, { variant: 'primary', disabled, 'data-novel-jump-confirm': true,
             onClick: () => { void runLibraryAction(async () => {
               const next = Number(nextPassage)
               if (!Number.isSafeInteger(next) || next < 1 || next > jumpBook.segmentCount + 1) throw new Error(t('settings.invalidPosition'))
               await onSetProgress(jumpBook.id, next - 1)
+              resetChapters()
               setJumpBook(null)
               onSetNotice(t('settings.progressUpdated'))
             }) },
           }, t('settings.confirmProgress')),
         ),
       },
+        chaptersLoading ? h('p', { role: 'status' }, t('settings.chaptersLoading')) : null,
+        chaptersError ? h('p', { role: 'alert' }, t('settings.chaptersError', { message: chaptersError })) : null,
+        chapters.length ? h('div', { className: 'novel-fish-field' },
+          h(SelectMenu, {
+            label: t('settings.jumpByChapter'), value: jumpChapter === undefined ? undefined : String(jumpChapter), disabled: busy,
+            marker: { 'data-novel-chapter-select': true },
+            items: chapters.map(chapter => ({
+              id: String(chapter.chapterIndex),
+              label: chapter.title || t('settings.untitledChapter', { index: chapter.chapterIndex + 1 }),
+            })),
+            onChange: id => {
+              const chapter = chapters.find(item => String(item.chapterIndex) === id)
+              if (chapter) setNextPassage(String(chapter.index + 1))
+            },
+          }),
+        ) : null,
         h(Input, { type: 'number', min: 1, max: jumpBook.segmentCount + 1, step: 1, value: nextPassage,
           disabled: busy, 'aria-label': t('settings.nextPassage'), 'data-novel-jump-input': true,
           onChange: event => setNextPassage(event.currentTarget.value) }),

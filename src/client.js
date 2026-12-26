@@ -38,6 +38,7 @@ window.__ModuleLoader__.load({
           onDeleteBook: bookId => store.deleteBook(bookId),
           onImportFile: file => store.importFile(file),
           onSetProgress: (bookId, progress) => store.setProgress(bookId, progress),
+          onListChapters: bookId => store.listChapters(bookId),
           onExportBackup: async () => downloadBackup(await store.exportBackup()),
           onReadBackup: file => store.readBackup(file),
           onRestoreBackup: backup => store.restoreBackup(backup),

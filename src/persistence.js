@@ -270,6 +270,42 @@ export class IndexedDbStorage {
     return segment
   }
 
+  /**
+   * 只按 bookId 索引游标扫描一次分段元数据，聚合出每章的起始段落下标与标题。
+   * 不按主键字符串排序（`book:10` 会排在 `book:2` 前面），而取数值最小的下
+   * 标；不把整本书的正文装进数组。
+   */
+  async getChapters(bookId) {
+    const db = await this.#open()
+    const tx = db.transaction('segments', 'readonly')
+    const done = transactionDone(tx)
+    done.catch(() => undefined)
+    const chapters = new Map()
+    await new Promise((resolve, reject) => {
+      const request = tx.objectStore('segments').index('bookId').openCursor(this.keyRange.only(bookId))
+      request.onerror = () => reject(request.error ?? new Error('本地书库读写失败'))
+      request.onsuccess = () => {
+        const cursor = request.result
+        if (!cursor) { resolve(); return }
+        const { index, chapterIndex, chapterTitle } = cursor.value
+        if (Number.isSafeInteger(index) && Number.isSafeInteger(chapterIndex) && chapterIndex >= 0) {
+          const title = typeof chapterTitle === 'string' ? chapterTitle.trim() : ''
+          const current = chapters.get(chapterIndex)
+          if (!current) chapters.set(chapterIndex, { index, title })
+          else {
+            if (index < current.index) current.index = index
+            if (!current.title && title) current.title = title
+          }
+        }
+        cursor.continue()
+      }
+    })
+    await done
+    return [...chapters.entries()]
+      .sort(([a], [b]) => a - b)
+      .map(([chapterIndex, chapter]) => ({ chapterIndex, ...chapter }))
+  }
+
   async deleteBook(bookId) {
     const db = await this.#open()
     const tx = db.transaction(['books', 'segments', 'settings'], 'readwrite')

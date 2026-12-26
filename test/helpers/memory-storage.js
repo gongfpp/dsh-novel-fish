@@ -49,6 +49,24 @@ export class MemoryStorage {
     return segment ? { ...segment } : null
   }
 
+  async getChapters(bookId) {
+    const chapters = new Map()
+    for (const [key, segment] of this.passages) {
+      if (!key.startsWith(`${bookId}:`)) continue
+      const index = Number(key.slice(bookId.length + 1))
+      const { chapterIndex, chapterTitle } = segment
+      if (!Number.isSafeInteger(index) || !Number.isSafeInteger(chapterIndex) || chapterIndex < 0) continue
+      const title = typeof chapterTitle === 'string' ? chapterTitle.trim() : ''
+      const current = chapters.get(chapterIndex)
+      if (!current) chapters.set(chapterIndex, { index, title })
+      else {
+        if (index < current.index) current.index = index
+        if (!current.title && title) current.title = title
+      }
+    }
+    return [...chapters.entries()].sort(([a], [b]) => a - b).map(([chapterIndex, chapter]) => ({ chapterIndex, ...chapter }))
+  }
+
   async deleteBook(bookId) {
     this.books.delete(bookId)
     if (this.settings.currentBookId === bookId) this.settings.currentBookId = this.books.keys().next().value ?? null

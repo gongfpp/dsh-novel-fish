@@ -22,6 +22,20 @@ test('empty-library backups and intentionally empty target lists are valid', () 
   assert.deepEqual(validateBackup(value), value)
 })
 
+test('backups from before wheelPaging default it to off and reject non-boolean values', () => {
+  const legacy = backup()
+  delete legacy.settings.wheelPaging
+  assert.equal(validateBackup(legacy).settings.wheelPaging, false)
+  const enabled = backup()
+  enabled.settings.wheelPaging = true
+  assert.equal(validateBackup(enabled).settings.wheelPaging, true)
+  for (const invalid of ['true', 1, null, {}]) {
+    const value = backup()
+    value.settings.wheelPaging = invalid
+    assert.throws(() => validateBackup(value), invalidBackup)
+  }
+})
+
 test('backup validation retains complete books and prose while deduplicating reading targets', () => {
   const value = backup()
   value.settings.targetTypes = ['command', 'reasoning', 'command']

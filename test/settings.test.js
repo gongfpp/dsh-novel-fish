@@ -307,6 +307,7 @@ test('书库未就绪或出错时原生控件禁用，不写设置', async () =>
     try {
       const toggle = view.root.findByProps({ 'aria-label': t('settings.enabled') })
       assert.equal(toggle.props.disabled, true)
+      assert.equal(view.root.findByProps({ 'aria-label': t('settings.wheelPaging') }).props.disabled, true)
       assert.equal(control(view, 'data-novel-import').props.disabled, true)
       assert.equal(menu(view, 'data-novel-type-select').props.items.every(item => item.disabled), true)
       await act(async () => toggle.props.onClick())
@@ -321,10 +322,94 @@ test('同一区域续读默认开启，关掉后写入 continueOnReopen', async 
   try {
     const toggle = view.root.findByProps({ 'aria-label': t('settings.continueOnReopen') })
     assert.equal(toggle.props['aria-checked'], true)
-    assert.equal(view.root.findAllByType(HostSwitch).length, 2)
+    assert.equal(view.root.findAllByType(HostSwitch).length, 3)
     await act(async () => toggle.props.onClick())
     assert.deepEqual(model.options.at(-1), ['continueOnReopen', false])
     assert.equal(model.state.settings.continueOnReopen, false)
+  } finally { await act(async () => view.unmount()) }
+})
+
+test('滚轮翻页默认关闭，开启后写入 wheelPaging，保存失败不假装开启', async () => {
+  const model = setup(), view = await mount(model)
+  try {
+    const toggle = () => view.root.findByProps({ 'aria-label': t('settings.wheelPaging') })
+    assert.equal(toggle().props['aria-checked'], false)
+    await act(async () => toggle().props.onClick())
+    assert.deepEqual(model.options, [['wheelPaging', true]])
+    assert.equal(model.state.settings.wheelPaging, true)
+    assert.equal(toggle().props['aria-checked'], true)
+  } finally { await act(async () => view.unmount()) }
+  const failing = setup()
+  failing.props.onSetOption = async () => { throw new Error('模拟存储失败') }
+  const retry = await mount(failing)
+  try {
+    await act(async () => retry.root.findByProps({ 'aria-label': t('settings.wheelPaging') }).props.onClick())
+    assert.equal(retry.root.findByProps({ 'aria-label': t('settings.wheelPaging') }).props['aria-checked'], false)
+    assert.match(failing.notices.at(-1), /操作失败.*模拟存储失败/u)
+  } finally { await act(async () => retry.unmount()) }
+})
+
+test('章节跳转：读取目录后选择章节回填阅读位置，确认写入该章起始段', async () => {
+  const model = setup(), changes = [], pending = []
+  model.state.books[0].segmentCount = 12
+  model.props.onSetProgress = async (...args) => changes.push(args)
+  model.props.onListChapters = bookId => new Promise(resolve => pending.push({ bookId, resolve }))
+  const view = await mount(model)
+  try {
+    await act(async () => control(view, 'data-novel-jump').props.onClick())
+    assert.equal(pending[0].bookId, 'book-a')
+    assert.match(JSON.stringify(view.toJSON()), /正在读取章节目录/u)
+    await act(async () => pending[0].resolve([
+      { chapterIndex: 0, index: 0, title: '序章' },
+      { chapterIndex: 1, index: 2, title: '' },
+      { chapterIndex: 2, index: 6, title: '尾声' },
+      { chapterIndex: 'bad', index: 9, title: '忽略' },
+    ]))
+    const picker = () => menu(view, 'data-novel-chapter-select')
+    assert.deepEqual(picker().props.items.map(({ id, label }) => ({ id, label })), [{ id: '0', label: '序章' }, { id: '1', label: '第 2 章' }, { id: '2', label: '尾声' }])
+    assert.equal(picker().props.selectedId ?? null, null)
+    assert.doesNotMatch(JSON.stringify(view.toJSON()), /正在读取章节目录/u)
+    await act(async () => picker().props.onSelect('1'))
+    assert.equal(control(view, 'data-novel-jump-input').props.value, '3')
+    assert.equal(picker().props.selectedId, '1')
+    await act(async () => control(view, 'data-novel-jump-input').props.onChange({ currentTarget: { value: '5' } }))
+    assert.equal(picker().props.selectedId ?? null, null)
+    await act(async () => picker().props.onSelect('2'))
+    assert.equal(control(view, 'data-novel-jump-input').props.value, '7')
+    await act(async () => control(view, 'data-novel-jump-confirm').props.onClick())
+    assert.deepEqual(changes, [['book-a', 6]])
+    assert.equal(view.root.findAllByType(HostModal).some(modal => modal.props.title === zh.settings.adjustProgress), false)
+  } finally { await act(async () => view.unmount()) }
+})
+
+test('章节目录读取失败只提示错误，仍可用数字输入确认跳转', async () => {
+  const model = setup(), changes = []
+  model.props.onSetProgress = async (...args) => changes.push(args)
+  model.props.onListChapters = async () => { throw new Error('磁盘离线') }
+  const view = await mount(model)
+  try {
+    await act(async () => control(view, 'data-novel-jump').props.onClick())
+    assert.match(JSON.stringify(view.toJSON()), /无法读取章节目录：磁盘离线/u)
+    assert.equal(view.root.findAllByType(HostMenu).some(node => node.props.anchor.props['data-novel-chapter-select']), false)
+    assert.equal(control(view, 'data-novel-jump-input').props.value, '2')
+    await act(async () => control(view, 'data-novel-jump-confirm').props.onClick())
+    assert.deepEqual(changes, [['book-a', 1]])
+  } finally { await act(async () => view.unmount()) }
+})
+
+test('过期的章节目录响应不会盖住重新打开后的列表', async () => {
+  const model = setup(), pending = []
+  model.props.onListChapters = () => new Promise(resolve => pending.push(resolve))
+  const view = await mount(model)
+  try {
+    const cancel = () => view.root.findAllByType(HostModal).find(modal => modal.props.title === zh.settings.adjustProgress).props.footer.props.children[0].props.onClick
+    await act(async () => control(view, 'data-novel-jump').props.onClick())
+    await act(async () => cancel()())
+    await act(async () => control(view, 'data-novel-jump').props.onClick())
+    assert.equal(pending.length, 2)
+    await act(async () => pending[1]([{ chapterIndex: 0, index: 0, title: '新书目' }]))
+    await act(async () => pending[0]([{ chapterIndex: 0, index: 9, title: '旧响应' }]))
+    assert.deepEqual(menu(view, 'data-novel-chapter-select').props.items.map(({ id, label }) => ({ id, label })), [{ id: '0', label: '新书目' }])
   } finally { await act(async () => view.unmount()) }
 })
 

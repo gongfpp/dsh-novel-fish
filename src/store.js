@@ -60,6 +60,20 @@ export class NovelStore {
     return this.passageStates.get(passageSnapshotKey(bookId, stepKey)) ?? EMPTY_STATUS
   }
 
+  /**
+   * 按已持久化的章节目录列出每章开头所在的段落下标。只读、不缓存：章节目录的
+   * 唯一事实来源是分段，导入、备份恢复和内置书刷新都不必额外维护一份索引。
+   * 没有任何带标题的章节时返回空数组，界面回退为段落号定位。
+   */
+  async listChapters(bookId) {
+    await this.ready
+    if (this.disposed) throw new Error('本地书库已关闭')
+    if (!this.state.books.some(book => book.id === bookId)) return []
+    if (typeof this.storage.getChapters !== 'function') return []
+    const chapters = await this.storage.getChapters(bookId)
+    return chapters.some(chapter => chapter.title?.trim()) ? chapters : []
+  }
+
   dispose() {
     this.disposed = true
     this.cacheGeneration += 1
@@ -80,14 +94,14 @@ export class NovelStore {
   }
 
   async setOption(key, value) {
-    if (!['enabled', 'targetTypes', 'mainTitle', 'extraTitle', 'continueOnReopen'].includes(key)) throw new Error('未知设置项')
+    if (!['enabled', 'targetTypes', 'mainTitle', 'extraTitle', 'continueOnReopen', 'wheelPaging'].includes(key)) throw new Error('未知设置项')
     let normalized
     if (key === 'targetTypes') {
       if (!Array.isArray(value) || value.some(type => !TARGET_TYPES.includes(type)) || new Set(value).size !== value.length) {
         throw new Error('阅读类型必须是有效且不重复的类型数组')
       }
       normalized = Object.freeze([...value])
-    } else if (key === 'enabled' || key === 'continueOnReopen') {
+    } else if (key === 'enabled' || key === 'continueOnReopen' || key === 'wheelPaging') {
       normalized = Boolean(value)
     } else {
       normalized = String(value)

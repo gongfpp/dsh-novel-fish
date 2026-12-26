@@ -1,7 +1,7 @@
 export const TARGET_TYPES = Object.freeze(['reasoning', 'tool-call', 'read-file', 'command', 'file-search'])
 export const DEFAULT_SETTINGS = Object.freeze({
   enabled: true, currentBookId: null, targetTypes: Object.freeze(['reasoning']),
-  mainTitle: '', extraTitle: '', continueOnReopen: true,
+  mainTitle: '', extraTitle: '', continueOnReopen: true, wheelPaging: false,
 })
 
 // Remove obsolete step bindings without destroying unrelated persisted metadata.
@@ -25,5 +25,6 @@ export function normalizeSettings(value, books = []) {
     mainTitle: typeof value.mainTitle === 'string' ? value.mainTitle : '',
     extraTitle: typeof value.extraTitle === 'string' ? value.extraTitle : '',
     continueOnReopen: typeof value.continueOnReopen === 'boolean' ? value.continueOnReopen : DEFAULT_SETTINGS.continueOnReopen,
+    wheelPaging: typeof value.wheelPaging === 'boolean' ? value.wheelPaging : DEFAULT_SETTINGS.wheelPaging,
   }
 }

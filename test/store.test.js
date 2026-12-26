@@ -590,8 +590,43 @@ test('续读设置默认开启、按布尔归一化，未知设置项仍被拒�
   assert.equal(store.getSettingsSnapshot().continueOnReopen, false)
   await store.setOption('continueOnReopen', 'yes')
   assert.equal(store.getSettingsSnapshot().continueOnReopen, true)
+  assert.equal(store.getSettingsSnapshot().wheelPaging, false)
+  await store.setOption('wheelPaging', 1)
+  assert.equal(store.getSettingsSnapshot().wheelPaging, true)
+  await store.setOption('wheelPaging', 0)
+  assert.equal(store.getSettingsSnapshot().wheelPaging, false)
   await assert.rejects(() => store.setOption('unknown', true), /未知设置项/u)
   store.dispose()
+})
+
+test('listChapters 返回有标题的章节目录，不读取正文，未知书或未就绪时安全返回', async () => {
+  const storage = new MemoryStorage({
+    books: [
+      { id: 'book-a', title: 'A', format: 'md', segmentCount: 4, progress: 0 },
+      { id: 'plain', title: 'Plain', format: 'txt', segmentCount: 2, progress: 0 },
+    ],
+    settings: { ...DEFAULT_SETTINGS, currentBookId: 'book-a' },
+    passages: {
+      'book-a': [
+        { text: '甲', chapterTitle: '第一章', chapterIndex: 0 },
+        { text: '乙', chapterTitle: '第一章', chapterIndex: 0 },
+        { text: '丙', chapterTitle: '', chapterIndex: 1 },
+        { text: '丁', chapterTitle: '第二章', chapterIndex: 1 },
+      ],
+      plain: [{ text: '无题甲', chapterTitle: '', chapterIndex: 0 }, { text: '无题乙', chapterTitle: '', chapterIndex: 0 }],
+    },
+  })
+  const store = new NovelStore(storage)
+  await store.ready
+  assert.deepEqual(await store.listChapters('book-a'), [
+    { chapterIndex: 0, index: 0, title: '第一章' },
+    { chapterIndex: 1, index: 2, title: '第二章' },
+  ])
+  assert.deepEqual(await store.listChapters('plain'), [], '整本书没有章节标题时界面回退到段落号')
+  assert.deepEqual(await store.listChapters('missing'), [])
+  assert.equal(storage.reads, 0, '列目录不加载正文')
+  store.dispose()
+  await assert.rejects(store.listChapters('book-a'), /本地书库已关闭/u)
 })
 
 test('claimPassage 保留该区域已读段，continuePassage 才在同一区域推进', async () => {

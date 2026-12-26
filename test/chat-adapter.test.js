@@ -36,7 +36,7 @@ function adapterFixture(content = thought('node-a'), session = 'session-a') {
   const dom = new JSDOM(`<body><div data-conversation-session="${session}">${content}</div></body>`)
   const restoreDom = installDom(dom)
   let settings = { enabled: true, currentBookId: 'book', targetTypes: ['reasoning'], mainTitle: '思考', extraTitle: 'Checking project structure', continueOnReopen: false }
-  const claims = [], continues = [], types = [], effects = [], actions = {}
+  const claims = [], continues = [], previous = [], types = [], effects = [], actions = {}
   const statuses = new Map()
   let passagesChanged
   const add = document.addEventListener.bind(document)
@@ -51,10 +51,11 @@ function adapterFixture(content = thought('node-a'), session = 'session-a') {
     getPassageStatus: (_book, key) => statuses.get(key) ?? ({ kind: 'empty' }),
     claimPassage: (key, type) => { claims.push(key); types.push(type); return Promise.resolve() },
     continuePassage: (key, type) => { continues.push(key); types.push(type); return Promise.resolve() },
+    previousPassage: (key, type) => { previous.push(key); types.push(type); return Promise.resolve() },
   }
   const ctx = { slots: { inject: (_key, fn) => fn(), register: () => () => {} }, effect: fn => { effects.push(fn()) } }
   return {
-    dom, claims, continues, types, actions, start: () => registerChatAdapter(ctx, store, React, 'novel'),
+    dom, claims, continues, previous, types, actions, start: () => registerChatAdapter(ctx, store, React, 'novel'),
     passage: (key, status) => { statuses.set(key, status); passagesChanged() },
     invalidate: () => { store.cacheGeneration += 1 },
     settings: patch => { settings = { ...settings, ...patch }; settingsChanged() },
@@ -62,6 +63,25 @@ function adapterFixture(content = thought('node-a'), session = 'session-a') {
   }
 }
 const trustedClick = target => ({ isTrusted: true, type: 'click', defaultPrevented: false, button: 0, target })
+const trustedWheel = (target, patch = {}) => ({
+  isTrusted: true, type: 'wheel', defaultPrevented: false, ctrlKey: false, deltaMode: 0, deltaX: 0, deltaY: 100,
+  target, prevented: false, preventDefault() { this.prevented = true; this.defaultPrevented = true }, ...patch,
+})
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
+
+async function expandReadyPassage(f, index = 3) {
+  f.start()
+  f.settings({ targetTypes: ['read-file'] })
+  const header = document.querySelector('[data-disclosure-row]')
+  f.actions.click(trustedClick(header))
+  header.setAttribute('aria-expanded', 'true')
+  await settle()
+  const key = f.claims.at(-1)
+  assert.ok(key, 'expanding the tool claims its reading key')
+  f.passage(key, { kind: 'ready', index, passage: { text: '正文第一页', chapterTitle: '第一章' } })
+  await settle()
+  return { key, body: () => document.querySelector('[data-novel-passage]') }
+}
 
 test('text-only adaptation retains native glyphs, shimmer layers, layout nodes and tool rows', async () => {
   const f = adapterFixture(thought('a') + thought('b') + `<div data-chat-flow-kind="tool-call">${row()}</div>`)
@@ -579,4 +599,149 @@ test('上一段按钮在首段禁用，有更早的页时点击退回', async ()
     await act(async () => { previous.props.onClick() })
     assert.deepEqual(previouss, [[readingKey('session-a', '14:assistant-step1:1'), 'reasoning']])
   } finally { await act(async () => view?.unmount()); dom.window.close() }
+})
+
+test('滚轮翻页默认关闭；开启后只有阅读框内可信的纵向滚轮才翻一段', async () => {
+  const f = adapterFixture(toolRow('read', 'read', 'call-a'))
+  try {
+    const { key, body } = await expandReadyPassage(f)
+    for (const patch of [{ wheelPaging: false }, {}, { wheelPaging: 'yes' }]) {
+      f.settings(patch)
+      const event = trustedWheel(body())
+      f.actions.wheel(event)
+      assert.equal(event.prevented, false, '未开启不拦截滚轮')
+      assert.equal(f.continues.length, 0)
+    }
+    f.settings({ wheelPaging: true })
+    for (const [label, patch] of [
+      ['untrusted', { isTrusted: false }], ['ctrl zoom', { ctrlKey: true }], ['already handled', { defaultPrevented: true }],
+      ['horizontal', { deltaX: 200 }], ['zero delta', { deltaY: 0 }],
+    ]) {
+      const event = trustedWheel(body(), patch)
+      f.actions.wheel(event)
+      assert.equal(event.prevented, false, label)
+      assert.equal(f.continues.length, 0, label)
+    }
+    const outside = trustedWheel(document.body)
+    f.actions.wheel(outside)
+    assert.equal(outside.prevented, false, '正文之外的页面滚动不受影响')
+    assert.equal(f.continues.length, 0)
+    const event = trustedWheel(body())
+    f.actions.wheel(event)
+    assert.equal(event.prevented, true)
+    assert.deepEqual(f.continues, [key])
+    assert.deepEqual(f.types, ['read-file', 'read-file'], 'one claim on expansion, one continue on wheel')
+    f.settings({ enabled: false })
+    const disabled = trustedWheel(body())
+    f.actions.wheel(disabled)
+    assert.equal(disabled.prevented, false)
+    assert.equal(f.continues.length, 1)
+    f.settings({ enabled: true })
+    const up = trustedWheel(body(), { deltaY: -100 })
+    f.actions.wheel(up)
+    assert.equal(up.prevented, true)
+    assert.deepEqual(f.previous, [key])
+    assert.deepEqual(f.types, ['read-file', 'read-file', 'read-file'])
+  } finally { f.close() }
+})
+
+test('触控板惯性的一次手势只翻一段，静默后再次累计；大格滚轮按节拍可连续翻', async () => {
+  const f = adapterFixture(toolRow('read', 'read', 'call-a'))
+  try {
+    const { body } = await expandReadyPassage(f)
+    f.settings({ wheelPaging: true })
+    f.actions.wheel(trustedWheel(body(), { deltaY: 20 }))
+    f.actions.wheel(trustedWheel(body(), { deltaY: 20 }))
+    assert.equal(f.continues.length, 0, '未到阈值不翻页')
+    f.actions.wheel(trustedWheel(body(), { deltaY: 20 }))
+    assert.equal(f.continues.length, 1)
+    for (let i = 0; i < 30; i += 1) f.actions.wheel(trustedWheel(body(), { deltaY: 8 }))
+    assert.equal(f.continues.length, 1, '触控板继续惯性滚动不再连续翻段')
+    assert.equal(f.previous.length, 0)
+    await wait(220)
+    f.actions.wheel(trustedWheel(body(), { deltaY: 8 }))
+    assert.equal(f.continues.length, 1, '手势静默后重新起算累计值')
+    for (let i = 0; i < 7; i += 1) f.actions.wheel(trustedWheel(body(), { deltaY: 8 }))
+    assert.equal(f.continues.length, 2, '新的手势满一段')
+    await wait(220)
+    f.actions.wheel(trustedWheel(body(), { deltaY: 100 }))
+    assert.equal(f.continues.length, 3)
+    f.actions.wheel(trustedWheel(body(), { deltaY: 100 }))
+    assert.equal(f.continues.length, 3, '同一手势的快滚节拍内不连翻')
+    await wait(300)
+    f.actions.wheel(trustedWheel(body(), { deltaY: 100 }))
+    assert.equal(f.continues.length, 4, '节拍后大格滚轮可以继续翻')
+    await wait(220)
+    for (let i = 0; i < 4; i += 1) f.actions.wheel(trustedWheel(body(), { deltaY: 1, deltaMode: 1 }))
+    assert.equal(f.continues.length, 5, '按行滚动的 deltaMode 规范化为像素')
+    await wait(220)
+    f.actions.wheel(trustedWheel(body(), { deltaY: 30 }))
+    assert.equal(f.continues.length, 5, '单次小增量先累计，不立刻翻页')
+    await wait(200)
+    assert.equal(f.continues.length, 6, '手势结束仍未满阈值时补翻一段，页尾的小格滚轮不会一直没反应')
+  } finally { f.close() }
+})
+
+test('正文自身可滚动时先滚正文，到边界才翻页；反向滚回页首后退上一段', async () => {
+  const f = adapterFixture(toolRow('read', 'read', 'call-a'))
+  try {
+    const { body } = await expandReadyPassage(f)
+    f.settings({ wheelPaging: true })
+    const layout = { clientHeight: 100, scrollHeight: 300, scrollTop: 0 }
+    Object.defineProperties(body(), {
+      clientHeight: { configurable: true, get: () => layout.clientHeight },
+      scrollHeight: { configurable: true, get: () => layout.scrollHeight },
+      scrollTop: { configurable: true, get: () => layout.scrollTop, set: value => { layout.scrollTop = value } },
+    })
+    const inside = trustedWheel(body(), { deltaY: 60 })
+    f.actions.wheel(inside)
+    assert.equal(inside.prevented, false, '正文还能向下滚时交给浏览器原生滚动')
+    assert.equal(f.continues.length, 0)
+    layout.scrollTop = 199
+    f.actions.wheel(trustedWheel(body(), { deltaY: 60 }))
+    assert.equal(f.continues.length, 1, '滚到底才翻下一段')
+    layout.scrollTop = 50
+    const upInside = trustedWheel(body(), { deltaY: -60 })
+    f.actions.wheel(upInside)
+    assert.equal(upInside.prevented, false)
+    assert.equal(f.previous.length, 0, '正文还能向上滚时先滚正文')
+    layout.scrollTop = 0
+    f.actions.wheel(trustedWheel(body(), { deltaY: -60 }))
+    assert.equal(f.previous.length, 1, '到页首才往回翻一段')
+  } finally { f.close() }
+})
+
+test('到首尾、加载中或销毁后滚轮交还页面，不请求越界段落', async () => {
+  const f = adapterFixture(toolRow('read', 'read', 'call-a'))
+  let closed = false
+  try {
+    const { key, body } = await expandReadyPassage(f, 0)
+    f.settings({ wheelPaging: true })
+    const first = trustedWheel(body(), { deltaY: -100 })
+    f.actions.wheel(first)
+    assert.equal(first.prevented, false, '首段没有上一段，滚轮不拦截')
+    assert.equal(f.previous.length, 0)
+    for (const status of [{ kind: 'end' }, { kind: 'loading' }, { kind: 'error' }, { kind: 'empty' }]) {
+      f.passage(key, status)
+      await settle()
+      const event = trustedWheel(body(), { deltaY: 100 })
+      f.actions.wheel(event)
+      assert.equal(event.prevented, false, status.kind)
+      assert.equal(f.continues.length, 0, status.kind)
+    }
+    f.passage(key, { kind: 'ready', index: 11, passage: { text: '末页' } })
+    await settle()
+    const last = trustedWheel(body(), { deltaY: -100 })
+    f.actions.wheel(last)
+    assert.equal(last.prevented, true, '末页仍可往回翻，阅读框保留滚轮')
+    assert.equal(f.previous.length, 1)
+    assert.equal(f.continues.length, 0)
+    const doc = document
+    f.close()
+    closed = true
+    const afterClose = trustedWheel(doc.body, { deltaY: 100 })
+    f.actions.wheel(afterClose)
+    assert.equal(afterClose.prevented, false)
+    assert.equal(f.continues.length, 0)
+  } finally { if (!closed) f.close() }
 })
