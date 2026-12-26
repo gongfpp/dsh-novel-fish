@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "version": "1.3.0+unreleased",
+  "capturedAt": "2026-12-27T02:46:49+08:00",
+  "environment": {
+    "kind": "isolated-profile",
+    "dshHome": "throwaway DSH_HOME outside the default profile, inside gitignored dev/evidence; not committed",
+    "pluginVersion": "1.3.0",
+    "pluginSource": "local link to the feat/issue-3-wheel-paging-chapters working tree; not a published tarball",
+    "bundle": {
+      "path": "lib/client.js",
+      "bytes": 1205870,
+      "sha256": "8df1162b2ebf151a315380afa8b5e0c49133cf98dd3cb57477b8705be3cae42c"
+    },
+    "browser": "Microsoft Edge (headless, Playwright persistent context), viewport 1280×1080, deviceScaleFactor 1, locale zh-CN",
+    "library": "fresh IndexedDB seeded from the packaged sample books on first load",
+    "defaultBook": "阿Q正傳 · MD · 72 段 · 9 章",
+    "conversation": "synthetic DSH v4 session generated for this capture: a public tidal explanation, expanded through the real host DOM; no real model call or private chat"
+  },
+  "steps": [
+    {
+      "file": "docs/evidence/chapters-jump.png",
+      "chapter": "第三章　續優勝記略",
+      "action": "在设置里打开「调整进度」，展开「按章节跳转」并选中第三章；选章只把下一段回填为 13，截图时尚未点「更新进度」",
+      "size": "1280×1080"
+    },
+    {
+      "file": "docs/evidence/settings-wheel-paging.png",
+      "progress": "已读 12 / 72 段 · 17%",
+      "shows": [
+        "阿Q正傳 · MD",
+        "调整进度与更新进度后的提示",
+        "启用聊天内阅读",
+        "阅读区域类型：已选择 1 / 5 类",
+        "同一区域再次展开续读",
+        "鼠标滚轮翻页：开启"
+      ],
+      "action": "在「调整进度」确认第三章后，同一设置页显示的下一次阅读位置",
+      "size": "940×853"
+    },
+    {
+      "file": "docs/evidence/reading-box-chapters.png",
+      "progress": "第 13 / 72 段",
+      "chapter": "第三章　續優勝記略",
+      "action": "重新打开合成会话，真实点击展开步骤组、分析与思考三层，阅读框从第三章章首开始，上一段与下一段都可用",
+      "size": "1280×1080"
+    },
+    {
+      "file": "docs/evidence/reading-box-wheel.png",
+      "progress": "第 14 / 72 段",
+      "chapter": "第三章　續優勝記略",
+      "action": "鼠标停在阅读框正文内向下滚一格（真实鼠标滚轮事件，deltaY = 120），翻到下一段；该段正文未超出阅读框，不需要先滚动正文",
+      "size": "1280×1080"
+    }
+  ],
+  "notes": [
+    "截图来自 feat/issue-3-wheel-paging-chapters 分支工作树里的本地构建，拍的是未发布的滚轮翻页与按章节跳转，不是 1.3.0 发布包。",
+    "先用同一「调整进度」界面选中第三章并确认，设置页从 已读 1 / 72 段 · 1% 更新为 已读 12 / 72 段 · 17%（下一段为 13）；随后为截图再次打开对话框，展示选章回填。",
+    "设置页截图只保留插件设置主体，裁掉左侧导航、上方 README 与底部来源信息；来源信息含本机工作树路径，因此不放进截图。其余截图没有显示用户名或本机路径。",
+    "四张图使用公开内置样书与合成示例会话；示例会话只用于展示阅读框，不包含真实对话。"
+  ]
+}

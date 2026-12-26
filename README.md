@@ -12,13 +12,13 @@
 
 ## 效果
 
-![真实 DSH 阅读区：思考原文下方的阅读方框，框内是书名、章节、进度与正文](docs/evidence/reading-box-121.png)
+![真实 DSH 阅读区：思考原文下方的阅读方框，按章节跳到第三章，框内是书名、章节、第 13 / 72 段与正文](docs/evidence/reading-box-chapters.png)
 
-上图为全新 profile 里的真实阅读区。下图为同一环境的设置区。
+上图为隔离 profile 里的真实阅读区，用的是仓库自带的公开样书和合成的示例会话。下图为同一环境的设置区。
 
-![真实 DSH 设置区：书库、阅读类型与标题](docs/evidence/settings-121.png)
+![真实 DSH 设置区：书库已读 12 / 72 段，聊天内阅读里「鼠标滚轮翻页」已开启](docs/evidence/settings-wheel-paging.png)
 
-两图来自同一次真实运行，连读的第 [2 页](docs/evidence/reading-box-121-2.png)与第 [3 页](docs/evidence/reading-box-121-3.png)也一并保留。安装版本、窗口尺寸与每页进度见 [截图记录](https://github.com/gongfpp/dsh-novel-fish/blob/main/docs/evidence/release-121-screenshots.json)。这些是 1.2.1 发布时的历史截图，未发布新增的滚轮开关与按章节跳转尚未重拍。
+在阅读框里用滚轮翻到[第 14 段](docs/evidence/reading-box-wheel.png)、在「调整进度」里[按章节跳到第三章](docs/evidence/chapters-jump.png)的实拍也一并保留。安装版本、窗口尺寸、操作步骤与 bundle 哈希见 [截图记录](docs/evidence/unreleased-screenshots.json)；这四张图拍的是未发布的滚轮翻页与按章节跳转。1.2.1 的旧图在[发布截图记录](docs/evidence/release-121-screenshots.json)。
 
 ## 它能做什么
 
