@@ -13,9 +13,9 @@
   <a href="https://github.com/gongfpp/dsh-novel-fish/actions/workflows/verify.yml"><img src="https://github.com/gongfpp/dsh-novel-fish/actions/workflows/verify.yml/badge.svg" alt="Verify workflow status" /></a>
 </p>
 
-**已发布版本 1.3.0** · DSH Web 插件 · 数据只存本地
+**已发布版本 1.4.0** · DSH Web 插件 · 数据只存本地
 
-1.3.0 已适配 DSH 0.3。本分支新增的滚轮翻页、按章节跳转与导入/书库恢复修复见 [未发布变更](CHANGELOG.md#未发布)。升级后请刷新同站点的所有旧页面。
+1.4.0 新增可选的鼠标滚轮翻页与「调整进度」按章节跳转，并包含 1.3.0 之后的导入与书库恢复修复，详见 [更新记录](CHANGELOG.md#140--2026-12-28)。1.3.0 已适配 DSH 0.3。升级后请刷新同站点的所有旧页面。
 
 ## 效果
 
@@ -25,7 +25,7 @@
 
 ![真实 DSH 设置区：书库已读 12 / 72 段，聊天内阅读里「鼠标滚轮翻页」已开启](docs/evidence/settings-wheel-paging.png)
 
-在阅读框里用滚轮翻到[第 14 段](docs/evidence/reading-box-wheel.png)、在「调整进度」里[按章节跳到第三章](docs/evidence/chapters-jump.png)的实拍也一并保留。安装版本、窗口尺寸、操作步骤与 bundle 哈希见 [截图记录](docs/evidence/unreleased-screenshots.json)；这四张图拍的是未发布的滚轮翻页与按章节跳转。1.2.1 的旧图在[发布截图记录](docs/evidence/release-121-screenshots.json)。
+在阅读框里用滚轮翻到[第 14 段](docs/evidence/reading-box-wheel.png)、在「调整进度」里[按章节跳到第三章](docs/evidence/chapters-jump.png)的实拍也一并保留。安装版本、窗口尺寸、操作步骤与 bundle 哈希见 [截图记录](docs/evidence/release-140-screenshots.json)；这四张图展示 1.4.0 的滚轮翻页与按章节跳转。1.2.1 的旧图在[发布截图记录](docs/evidence/release-121-screenshots.json)。
 
 ## 它能做什么
 
@@ -33,8 +33,8 @@
 - 按中英文显示宽度、句段边界和换行量分段；正文在方框里滚动，原始思考与工具输出不受影响。自己导入的书不重分段、不重置进度；内置书升级时按新内容重建分段，进度按比例保留
 - 阅读区域可以选：思考、工具调用、打开文件、运行命令、文件搜索，可全选也可只挑一类
 - 默认同一区域收起再展开就接着读下一段；也可以关掉续读，让每个区域固定显示第一次读到的那段
-- 未发布：可选的「鼠标滚轮翻页」默认关闭。开启后指针在阅读框内向下滚，正文先正常滚到底，继续滚才翻到下一段；向上滚到段首回到上一段。触控板一次惯性小增量只翻一页，鼠标刻度在锁定窗口内也只翻一页；首尾、关闭开关或在框外滚动时不拦截页面
-- 未发布：「调整进度」可以按章节跳到章首，选章只回填段落号，点「更新进度」才生效；没有章节信息的书仍可手填段落号
+- 可选的「鼠标滚轮翻页」默认关闭（1.4.0）。开启后指针在阅读框内向下滚，正文先正常滚到底，继续滚才翻到下一段；向上滚到段首回到上一段。触控板一次惯性小增量只翻一页，鼠标刻度在锁定窗口内也只翻一页；首尾、关闭开关或在框外滚动时不拦截页面
+- 「调整进度」可以按章节跳到章首（1.4.0），选章只回填段落号，点「更新进度」才生效；没有章节信息的书仍可手填段落号
 - 标题可自定义：主标题、补充文字都支持预设和自填；输入停顿或失焦后才保存一次
 - 书库、进度、设置都只存在你自己的浏览器里
 - v1.2.3：方框里新增「上一段」，点一下退回上一页，第一页时置灰
@@ -67,8 +67,8 @@
 
 | 区域 | 能做什么 |
 | --- | --- |
-| 书库 | 导入、切换、删除书籍，查看分段进度；v1.2.0另有调整进度、导出备份、恢复备份；未发布可在调整进度时按章节跳到章首 |
-| 聊天内阅读 | 总开关；勾选阅读区域类型；同一区域续读开关；未发布新增「鼠标滚轮翻页」开关（默认关闭） |
+| 书库 | 导入、切换、删除书籍，查看分段进度；v1.2.0另有调整进度、导出备份、恢复备份；1.4.0 起可在调整进度时按章节跳到章首 |
+| 聊天内阅读 | 总开关；勾选阅读区域类型；同一区域续读开关；1.4.0 新增「鼠标滚轮翻页」开关（默认关闭） |
 | 标题显示 | 调整主标题与补充文字（预设或自定义） |
 
 ## 安装
@@ -78,13 +78,13 @@
 GitHub 固定版本安装：
 
 ```sh
-dsh plugin --profile web add github:gongfpp/dsh-novel-fish#v1.3.0
+dsh plugin --profile web add github:gongfpp/dsh-novel-fish#v1.4.0
 ```
 
-也可以从 [发布页](https://github.com/gongfpp/dsh-novel-fish/releases) 下载 `gongfpp-dsh-novel-fish-1.3.0.tgz` 后离线安装：
+也可以从 [发布页](https://github.com/gongfpp/dsh-novel-fish/releases) 下载 `gongfpp-dsh-novel-fish-1.4.0.tgz` 后离线安装：
 
 ```sh
-dsh plugin --profile web add ./gongfpp-dsh-novel-fish-1.3.0.tgz
+dsh plugin --profile web add ./gongfpp-dsh-novel-fish-1.4.0.tgz
 ```
 
 `web` 是 profile 名称，用别的 profile 时替换。
@@ -92,7 +92,7 @@ dsh plugin --profile web add ./gongfpp-dsh-novel-fish-1.3.0.tgz
 也可以从 npm 安装固定版本：
 
 ```sh
-dsh plugin --profile web add @gongfpp/dsh-novel-fish@1.3.0
+dsh plugin --profile web add @gongfpp/dsh-novel-fish@1.4.0
 ```
 
 ## 常见问题
@@ -124,7 +124,7 @@ dsh plugin --profile web add @gongfpp/dsh-novel-fish@1.3.0
 
 - 声明范围 `>=0.2.1-rc.2 <0.3.0-0 || >=0.3.0-0 <0.4.0-0`。旧版阅读区在 `0.2.2-alpha.2` 实拍。设置、导入切换、进度弹窗与备份恢复曾在 `0.2.2-rc.1` 真实页面隔离验收。1.3.0 在 `0.3.0-rc.1` 验证了设置页、宿主加载与思考区追加阅读框。CI 的宿主契约探针固定运行 `0.2.2-rc.1`。
 - `conversation.chat.reasoning.body` 是 `single` 作用域插槽：本插件与官方可选包 `cot-translation` 占同一个槽，同时启用只有优先级高的那个生效，请只装一个（详见[宿主适配与插槽说明](https://github.com/gongfpp/dsh-novel-fish/blob/main/docs/host-adapter.md)）
-- 没有独立阅读页、阅读工具栏或独立的章节列表页，阅读就发生在对话里；未发布可在设置里按章节跳转进度
+- 没有独立阅读页、阅读工具栏或独立的章节列表页，阅读就发生在对话里；1.4.0 起可在设置里按章节跳转进度
 - 依赖宿主公开的可访问性锚点；宿主大版本更新后如果锚点变了，插件会检测不到而不是错误追加
 - 键盘、悬停、触屏、展示模式切换等交互路径的补验记录见下方文档
 

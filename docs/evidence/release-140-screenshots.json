@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "version": "1.3.0+unreleased",
+  "version": "1.4.0",
   "capturedAt": "2026-12-27T02:46:49+08:00",
   "environment": {
     "kind": "isolated-profile",
     "dshHome": "throwaway DSH_HOME outside the default profile, inside gitignored dev/evidence; not committed",
     "pluginVersion": "1.3.0",
-    "pluginSource": "local link to the feat/issue-3-wheel-paging-chapters working tree; not a published tarball",
+    "pluginSource": "local link to the feat/issue-3-wheel-paging-chapters working tree (shipped unchanged as 1.4.0); not a published tarball",
     "bundle": {
       "path": "lib/client.js",
       "bytes": 1205870,
@@ -54,7 +54,7 @@
     }
   ],
   "notes": [
-    "截图来自 feat/issue-3-wheel-paging-chapters 分支工作树里的本地构建，拍的是未发布的滚轮翻页与按章节跳转，不是 1.3.0 发布包。",
+    "截图来自 feat/issue-3-wheel-paging-chapters 分支工作树里的本地构建（随 1.4.0 发布，bundle 未再改动），展示滚轮翻页与按章节跳转。",
     "先用同一「调整进度」界面选中第三章并确认，设置页从 已读 1 / 72 段 · 1% 更新为 已读 12 / 72 段 · 17%（下一段为 13）；随后为截图再次打开对话框，展示选章回填。",
     "设置页截图只保留插件设置主体，裁掉左侧导航、上方 README 与底部来源信息；来源信息含本机工作树路径，因此不放进截图。其余截图没有显示用户名或本机路径。",
     "四张图使用公开内置样书与合成示例会话；示例会话只用于展示阅读框，不包含真实对话。"
