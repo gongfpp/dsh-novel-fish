@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "version": "1.4.0",
+  "publishedAt": "2026-12-28T03:16:01Z",
+  "tag": {
+    "name": "v1.4.0",
+    "commit": "33c214c8598a14662b9ccff3400b762e04d6b72c",
+    "annotated": true
+  },
+  "ci": {
+    "runId": 52215288406,
+    "jobs": {
+      "verify": "success",
+      "host-contracts": "success"
+    }
+  },
+  "assets": [
+    {
+      "name": "gongfpp-dsh-novel-fish-1.4.0.tgz",
+      "bytes": 1373797,
+      "sha256": "919a255d77d2741c309172a52557f6d429c88d3e61b8ed1affb2de73c8f0c504",
+      "anonymousDownload": "200"
+    },
+    {
+      "name": "dsh-novel-fish-source-1.4.0.zip",
+      "bytes": 4743257,
+      "sha256": "f4b7fe8fa2b1567b49ce27cc1d1530bc652724c387846b2ea652ede795a4d1a4",
+      "anonymousDownload": "200"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "bytes": 197,
+      "sha256": "cdc0538cbc2d37a34996df01ec1ce0597d3ddc9f1c47ce0a44e873bb87fedec3",
+      "anonymousDownload": "200"
+    }
+  ],
+  "npm": {
+    "package": "@gongfpp/dsh-novel-fish",
+    "version": "1.4.0",
+    "latest": true,
+    "publishedAt": "2026-12-28T03:18:48.326Z",
+    "shasum": "1eb3f0b2d746bdb21b319287b148d5020445c506",
+    "integrity": "sha512-ORabGrd4+zgElkjzCRGc5N3avchcj9sx909nCQYG2GyeOywUMibgQ9i1/SCKpaoGcpm0Js0/Z4eJvl/QK1/3mw==",
+    "fileCount": 23,
+    "unpackedSize": 2574978,
+    "tarballMatchesGithubAsset": true
+  },
+  "bundle": {
+    "bytes": 1205870,
+    "sha256": "8df1162b2ebf151a315380afa8b5e0c49133cf98dd3cb57477b8705be3cae42c"
+  },
+  "tests": {
+    "total": 192,
+    "pass": 191,
+    "fail": 0,
+    "skipped": 1
+  },
+  "indexEntry": {
+    "publishTimestamp": 1798427761,
+    "sourceCommit": "33c214c8598a14662b9ccff3400b762e04d6b72c",
+    "enginesDsh": ">=0.2.1-rc.2 <0.3.0-0 || >=0.3.0-0 <0.4.0-0"
+  },
+  "installRoutes": [
+    {
+      "route": "npm:@gongfpp/dsh-novel-fish@1.4.0",
+      "version": "1.4.0",
+      "bundleSha256": "8df1162b…",
+      "note": "isolated temp prefix, npm install"
+    }
+  ],
+  "boundaries": [
+    "四张截图来自隔离 profile 的本地构建，bundle SHA-256 与发布包一致；未在真实 DSH 桌面/Web 上重跑滚轮翻页与章节跳转端到端验收。",
+    "未重跑 README 标签、固定提交与 DSH 安装命令的隔离安装；npm 固定版本与公开 tarball 字节已核对一致。",
+    "市场卡片截图与目录信息取决于上游索引重建，本回执不声称已生效。"
+  ]
+}

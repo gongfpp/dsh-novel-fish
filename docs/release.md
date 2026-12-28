@@ -1,10 +1,22 @@
 # 公开发布记录
 
+## 1.4.0：鼠标滚轮翻页与按章节跳转（2026-12-28）
+
+- 范围：新增可选的「鼠标滚轮翻页」（默认关闭，在「设置 → 聊天内阅读」开启；正文先原生滚到底，边界后继续滚动才翻页，触控板惯性增量与鼠标刻度在锁定窗口内只翻一段，首尾、关闭开关或框外不滚动拦截页面）；「调整进度」按章节跳到章首（选章只回填段落号，点「更新进度」才生效，无章节信息的书仍可手填）；并包含 1.3.0 之后的导入与书库恢复修复（书库持久化设置为空或含旧字段时恢复可用阅读设置、IndexedDB 读取失败不再多出未处理异常、统一 EPUB 解析器版本）。README 与插件市场改用四张新的真实截图，记录见 [release-140-screenshots.json](<evidence/release-140-screenshots.json>)。
+- 发布前校验：`node scripts/build.mjs` 重建后 `lib/client.js` **1205870 字节**、SHA-256 `8df1162b2ebf151a315380afa8b5e0c49133cf98dd3cb57477b8705be3cae42c`，与截图记录中的 bundle 哈希一致，提交后无漂移；`node --test test/*.test.js tests/*.test.js` 为 **192 项、191 通过、0 失败、1 跳过**。main 推送后 CI（[runs/52215288406](https://github.com/gongfpp/dsh-novel-fish/actions/runs/52215288406)）`verify` 与 `host-contracts` 两项作业通过。
+- [GitHub Release v1.4.0](https://github.com/gongfpp/dsh-novel-fish/releases/tag/v1.4.0) 已于 `2026-12-28T03:16:01Z` 正式公开，非草稿/预发布；标签 `v1.4.0`（附注标签）固定源码提交 `33c214c8598a14662b9ccff3400b762e04d6b72c`。
+- 安装包 `gongfpp-dsh-novel-fish-1.4.0.tgz`：1373797 字节，SHA-256 `919a255d77d2741c309172a52557f6d429c88d3e61b8ed1affb2de73c8f0c504`，23 个文件；源码 ZIP `dsh-novel-fish-source-1.4.0.zip`：4743257 字节，SHA-256 `f4b7fe8fa2b1567b49ce27cc1d1530bc652724c387846b2ea652ede795a4d1a4`；`SHA256SUMS.txt` 197 字节，SHA-256 `cdc0538cbc2d37a34996df01ec1ce0597d3ddc9f1c47ce0a44e873bb87fedec3`。三个附件匿名下载均 HTTP 200、逐字节匹配（源码 ZIP 首次 curl 传输被截断，重试后 4743257 字节且哈希一致，`gh release download` 同样一致）。
+- 自建索引追加 1.4.0：`publishTimestamp` 1798427761 来自实际 Release 时间，`source.commit` 固定为 `33c214c8598a14662b9ccff3400b762e04d6b72c`，`engines.dsh` 与包内声明一致；同时补入此前遗漏的 1.3.0 条目（`publishTimestamp` 1797262715 来自 `2026-12-14T15:38:35Z` 的 Release 时间，`source.commit` `81df66864dbc9ef677feaaeae9a0ff0ebeca6fc0`，engines 按 v1.3.0 的 `package.json`）。
+- **npm 1.4.0 已公开发布**：发布的是 GitHub 的同一个冻结 tarball，registry 时间 `2026-12-28T03:18:48.326Z`，`latest` 已指向 1.4.0；匿名下载 1373797 字节、SHA-256 与 GitHub 附件完全一致；`shasum`（SHA-1）`1eb3f0b2d746bdb21b319287b148d5020445c506`、`integrity` `sha512-ORabGrd4+zgElkjzCRGc5N3avchcj9sx909nCQYG2GyeOywUMibgQ9i1/SCKpaoGcpm0Js0/Z4eJvl/QK1/3mw==`、23 个文件、解包 2574978 字节。在独立临时 prefix 用 `npm install @gongfpp/dsh-novel-fish@1.4.0` 得到 1.4.0，bundle SHA-256 等于 `8df1162b…`（首次因本机 npm 缓存旧 packument 报 notarget，换独立缓存重试通过）。
+- 未验证范围：没有在真实 DSH 桌面/Web 上重做滚轮翻页与章节跳转的端到端交互验收；四张截图来自隔离 profile 的本地构建，bundle 哈希与发布包一致。未重跑 README 标签、固定提交与 DSH 安装命令的隔离安装；未做市场卡片 GUI 实拍。
+- [结构化发布回执](<evidence/public-release-140-result.json>)。
+
 ## 1.3.0：适配 DSH 0.3（2026-12-14）
 
 - 声明范围为 `>=0.2.1-rc.2 <0.3.0-0 || >=0.3.0-0 <0.4.0-0`。在 DSH `0.3.0-rc.1` 验证了宿主加载、设置页和思考区阅读框。
 - [GitHub Release v1.3.0](https://github.com/gongfpp/dsh-novel-fish/releases/tag/v1.3.0) 与 npm 的 `@gongfpp/dsh-novel-fish@1.3.0` 已公开。标签指向 `81df66864dbc9ef677feaaeae9a0ff0ebeca6fc0`。当时核对的安装包为 825,653 字节，两处的安装包内容一致。
-- 此后本地分支的修复记在 [未发布变更](../CHANGELOG.md#未发布)。上面的安装包和宿主验收对应 1.3.0 的公开版本。
+- 此后本地分支的修复记在 [更新记录](../CHANGELOG.md)；上面的安装包和宿主验收对应 1.3.0 的公开版本。
+- 自建索引当时遗漏 1.3.0，已于 1.4.0 发布时补入条目（`publishTimestamp` 1797262715，`source.commit` `81df66864dbc9ef677feaaeae9a0ff0ebeca6fc0`）。
 
 ## 1.2.3：阅读框里的「上一段」（2026-12-10）
 
