@@ -35,6 +35,18 @@
       },
       "versions": [
         {
+          "version": "1.4.1",
+          "publishTimestamp": 1798717477,
+          "engines": {
+            "dsh": ">=0.2.1-rc.2 <0.3.0-0 || >=0.3.0-0 <0.4.0-0 || >=0.4.0-0 <0.5.0-0"
+          },
+          "source": {
+            "type": "git",
+            "url": "https://github.com/gongfpp/dsh-novel-fish",
+            "commit": "5c9ccb0c6467f4b96042bf9183249988007c2734"
+          }
+        },
+        {
           "version": "1.4.0",
           "publishTimestamp": 1798427761,
           "engines": {

@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "version": "1.4.1",
+  "publishedAt": "2026-12-31T11:44:37Z",
+  "tag": {
+    "name": "v1.4.1",
+    "commit": "5c9ccb0c6467f4b96042bf9183249988007c2734",
+    "annotated": true
+  },
+  "ci": {
+    "runId": 52958363432,
+    "jobs": {
+      "verify": "success",
+      "host-contracts": "success"
+    },
+    "hostVersion": "0.4.0-rc.2"
+  },
+  "assets": [
+    {
+      "name": "gongfpp-dsh-novel-fish-1.4.1.tgz",
+      "bytes": 1368516,
+      "sha256": "1119a0a5147d189873fa4f12b3721211656faa88aee5dcbb5e60aac5fcff9ec1",
+      "releaseDigest": "sha256:1119a0a5147d189873fa4f12b3721211656faa88aee5dcbb5e60aac5fcff9ec1",
+      "fileCount": 23
+    },
+    {
+      "name": "dsh-novel-fish-source-1.4.1.zip",
+      "bytes": 4748988,
+      "sha256": "983bac3bd4c7b65c94ccc5fff57b670d77cd9125d666dd36ce49e8ef111b196e",
+      "releaseDigest": "sha256:983bac3bd4c7b65c94ccc5fff57b670d77cd9125d666dd36ce49e8ef111b196e"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "bytes": 197,
+      "sha256": "a336cb6b5865be1e46d63d4a05a6473248a0d4ada07c658fdc867691ea945c00",
+      "releaseDigest": "sha256:a336cb6b5865be1e46d63d4a05a6473248a0d4ada07c658fdc867691ea945c00"
+    }
+  ],
+  "npm": {
+    "package": "@gongfpp/dsh-novel-fish",
+    "version": "1.4.1",
+    "latest": false,
+    "published": false,
+    "reason": "local npm credential rejected at 2026-12-31T11:46Z (whoami 401, publish 404); npm latest remains 1.4.0",
+    "tarballMatchesGithubAsset": true
+  },
+  "bundle": {
+    "bytes": 1205870,
+    "sha256": "8df1162b2ebf151a315380afa8b5e0c49133cf98dd3cb57477b8705be3cae42c"
+  },
+  "tests": {
+    "total": 192,
+    "pass": 191,
+    "fail": 0,
+    "skipped": 1
+  },
+  "hostContracts": {
+    "0.4.0-rc.2": {
+      "npmLayout": "7/7 pass",
+      "asarLayout": "7/7 pass"
+    },
+    "0.4.0-rc.1": {
+      "asarLayout": "7/7 pass"
+    },
+    "0.2.2-rc.1": {
+      "npmLayout": "7/7 pass"
+    }
+  },
+  "indexEntry": {
+    "publishTimestamp": 1798717477,
+    "sourceCommit": "5c9ccb0c6467f4b96042bf9183249988007c2734",
+    "enginesDsh": ">=0.2.1-rc.2 <0.3.0-0 || >=0.3.0-0 <0.4.0-0 || >=0.4.0-0 <0.5.0-0"
+  },
+  "installRoutes": [
+    {
+      "route": "github:gongfpp/dsh-novel-fish#v1.4.1",
+      "version": "1.4.1",
+      "note": "tag v1.4.1 points to commit 5c9ccb0; npm publish pending credential"
+    }
+  ],
+  "boundaries": [
+    "DSH 0.4 compatibility verified in isolated 0.4.0-rc.1 and 0.4.0-rc.2 profiles (settings page, host load, HTTP API, no runtime errors); no new real reading E2E run.",
+    "npm 1.4.1 is not published yet because the local npm credential was rejected; npm latest remains 1.4.0.",
+    "Market card screenshots and directory listings depend on upstream index rebuilds; this receipt does not claim they have refreshed."
+  ]
+}

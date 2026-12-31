@@ -1,5 +1,16 @@
 # 公开发布记录
 
+## 1.4.1：适配 DSH 0.4（2026-12-31）
+
+- 范围：只放宽宿主版本声明（`engines.dsh` 增加 `|| >=0.4.0-0 <0.5.0-0`）并让宿主契约探针适配 DSH 0.4 的客户端模块系统；功能、阅读行为、书库、进度与浏览器 bundle 与 1.4.0 相同。实测覆盖 DSH `0.4.0-rc.1` 与 `0.4.0-rc.2` 的隔离 profile（设置页完整渲染、宿主加载与 HTTP 接口，无运行时错误），并在 `0.4.0-rc.2` 的 npm 安装与桌面 asar 两种布局上跑通 7 项宿主契约探针（`0.2.2-rc.1` 旧路径同时复跑通过）。
+- 发布前校验：`node scripts/build.mjs` 后 `lib/client.js` **1205870 字节**、SHA-256 `8df1162b2ebf151a315380afa8b5e0c49133cf98dd3cb57477b8705be3cae42c`（与 1.4.0 一致）；`node --test test/*.test.js tests/*.test.js` 为 **192 项、191 通过、0 失败、1 跳过**。main 推送后 CI（[runs/52958363432](https://github.com/gongfpp/dsh-novel-fish/actions/runs/52958363432)）`verify` 与 `host-contracts` 两项作业通过，契约宿主 `0.4.0-rc.2`。
+- [GitHub Release v1.4.1](https://github.com/gongfpp/dsh-novel-fish/releases/tag/v1.4.1) 已于 `2026-12-31T11:44:37Z` 正式公开，非草稿/预发布；标签 `v1.4.1`（附注标签）固定源码提交 `5c9ccb0c6467f4b96042bf9183249988007c2734`。
+- 安装包 `gongfpp-dsh-novel-fish-1.4.1.tgz`：1368516 字节，SHA-256 `1119a0a5147d189873fa4f12b3721211656faa88aee5dcbb5e60aac5fcff9ec1`，23 个文件；源码 ZIP `dsh-novel-fish-source-1.4.1.zip`：4748988 字节，SHA-256 `983bac3bd4c7b65c94ccc5fff57b670d77cd9125d666dd36ce49e8ef111b196e`；`SHA256SUMS.txt` 197 字节，SHA-256 `a336cb6b5865be1e46d63d4a05a6473248a0d4ada07c658fdc867691ea945c00`。Release API 返回的三个附件 `digest` 与本地文件 SHA-256 一致。
+- 自建索引追加 1.4.1：`publishTimestamp` 1798717477 来自实际 Release 时间，`source.commit` 固定为 `5c9ccb0c6467f4b96042bf9183249988007c2734`，`engines.dsh` 与包内声明一致；历史条目不改写。
+- npm：本轮本机 npm 凭据失效（`npm whoami` 返回 401，`npm publish` 以 404 拒绝），1.4.1 **尚未发布到 npm**，npm `latest` 仍为 1.4.0。凭据恢复后需用上面的冻结 tgz 补发并回填本节与 [回执](evidence/public-release-141-result.json)。
+- 未验证范围：未在真实 DSH 桌面/Web 上重做阅读交互端到端验收；未重跑 README 标签、固定提交与 DSH 安装命令的隔离安装；未做市场卡片 GUI 实拍。
+- [结构化发布回执](<evidence/public-release-141-result.json>)。
+
 ## 1.4.0：鼠标滚轮翻页与按章节跳转（2026-12-28）
 
 - 范围：新增可选的「鼠标滚轮翻页」（默认关闭，在「设置 → 聊天内阅读」开启；正文先原生滚到底，边界后继续滚动才翻页，触控板惯性增量与鼠标刻度在锁定窗口内只翻一段，首尾、关闭开关或框外不滚动拦截页面）；「调整进度」按章节跳到章首（选章只回填段落号，点「更新进度」才生效，无章节信息的书仍可手填）；并包含 1.3.0 之后的导入与书库恢复修复（书库持久化设置为空或含旧字段时恢复可用阅读设置、IndexedDB 读取失败不再多出未处理异常、统一 EPUB 解析器版本）。README 与插件市场改用四张新的真实截图，记录见 [release-140-screenshots.json](<evidence/release-140-screenshots.json>)。
