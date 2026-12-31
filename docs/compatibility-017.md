@@ -40,6 +40,10 @@ dsh plugin --profile web add ./dist/gongfpp-dsh-novel-fish-0.2.0.tgz
 | 0.2.1-rc.4 | 6 项通过 | 0 |
 | 0.2.1-rc.5 | 6 项通过 | 0 |
 | 0.2.2-alpha.2 | 7 项通过（0.2.0 复跑） | 0 |
+| 0.4.0-rc.1 | 7 项通过（1.4.1 复跑，2026-12-31） | 0 |
+| 0.4.0-rc.2 | 7 项通过（1.4.1 复跑，2026-12-31，npm 与桌面 asar 布局） | 0 |
+
+0.2.2-rc.1 在 1.4.1 探针改造后复跑同为 7 项通过。2026-12-31 起 CI 的固定宿主改为 `0.4.0-rc.2`：0.4 的 web 壳内置静态模块缩为 cordis、zod 与 client-store，各客户端 UI 包改为分别通过 `lib/client.js` 注册，探针为此补了一段最小模块加载器；0.2/0.3 的旧内嵌静态表路径保持不变。
 
 0.2.0 起探针新增第 7 项 `adapter anchors for title layers and fold state`（标题 shimmer 文字/装饰、DisclosureRow、会话身份和 turn-process 折叠锚点仍在），只在 alpha.2 上复跑通过；下表中 rc.2–rc.5 的「6 项通过」仍是 0.1.7 时的六项结果，未重跑历史构件。
 

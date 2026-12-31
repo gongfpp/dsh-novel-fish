@@ -7,7 +7,8 @@ import { passageSnapshotKey } from '../src/store.js'
 import { registerChatAdapter } from '../src/chat-adapter.js'
 const book = { id: 'book', title: '书甲', segmentCount: 12 }
 
-// Mirrors CURRENT 0.2.1-rc.2 DisclosureRow/TextShimmer nesting, not a replacement
+// Mirrors the 0.4.0 DisclosureRow/TextShimmer nesting (base text layer without
+// data-shimmer-text, attribute only on the decoration layer), not a replacement
 // renderer. Trusted events below are handler-contract probes, NOT browser evidence.
 function row({ leadingOnly = false, running = true } = {}) {
   const toggle = leadingOnly ? '' : 'role="button" tabindex="0" aria-expanded="false"'

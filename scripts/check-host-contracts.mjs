@@ -2,7 +2,7 @@
 // Read-only, offline probe of an installed DSH build. No server or user profile.
 // Usage: node scripts/check-host-contracts.mjs /absolute/path/to/@deepseek-ai/dsh
 import assert from 'node:assert/strict'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { readFile, readdir } from 'node:fs/promises'
 import { isAbsolute, join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -51,22 +51,29 @@ try {
   assert.match(manager, new RegExp(`renderSlot\\(${q}plugins\\.bundle\\.config${q},\\s*\\{\\s*view:\\s*${q}page${q}\\s*\\},\\s*\\{\\s*entryKey:\\s*pkg\\.name`))
   check('static host markers and bundle-config seat', 'chat/tool/conversation markers; keyed config rendered by package name with view=page')
 
-  // Built-in modules live in the shipped web shell, not separate npm packages.
+  // Built-in modules ship in the web shell. Through 0.3 the shell bundles the
+  // client runtime in one static registry; from 0.4 it keeps three static
+  // modules and serves each client package as its own registered bundle
+  // (window.__ModuleLoader__.load), so the probe boots a minimal module loader.
   const assets = join(packageDir('web-frontend'), 'dist/assets')
   const candidates = (await readdir(assets)).filter(name => /^index-.*\.js$/.test(name))
-  let entry, frontend, registry
+  let entry, frontend, legacyRegistry, moduleSystem
   for (const candidate of candidates) {
     const source = await read(join(assets, candidate))
-    const match = source.match(/function\s+([\w$]+)\(\)\s*\{\s*return\s*\{\s*react:/)
-    if (match && source.includes('"@deepseek-ai/dsh-client-ui-primitives"')) {
-      entry = join(assets, candidate); frontend = source; registry = match[1]; break
+    const legacy = source.match(/function\s+([\w$]+)\(\)\s*\{\s*return\s*\{\s*react:/)
+    if (legacy && source.includes('"@deepseek-ai/dsh-client-ui-primitives"')) {
+      entry = join(assets, candidate); frontend = source; legacyRegistry = legacy[1]; break
+    }
+    const modern = source.match(/function\s+([\w$]+)\(\)\s*\{\s*return\s+Object\.values\(\{\s*["'`]@deepseek-ai\/cordis["'`]/)
+    if (modern && source.includes('"@deepseek-ai/dsh-client-store"')) {
+      entry = join(assets, candidate); frontend = source; moduleSystem = modern[1]
     }
   }
-  assert.ok(registry, 'Cannot locate the shipped web static-module registry; probe needs an update')
+  assert.ok(legacyRegistry || moduleSystem, 'Cannot locate the shipped web static-module registry; probe needs an update')
   // Disable only the final application boot block, never component/module code.
   const boot = /try\s*\{\s*const\s+[\w$]+\s*=\s*document\.getElementById\("root"\)/
   assert.ok(boot.test(frontend), 'Cannot isolate web application boot; refusing to execute shell')
-  frontend = frontend.replace(boot, match => `if (false) ${match}`)
+  const shellSource = frontend.replace(boot, match => `if (false) ${match}`)
   const errors = []
   const virtualConsole = new VirtualConsole()
   virtualConsole.on('jsdomError', error => errors.push(error.message))
@@ -79,11 +86,134 @@ try {
     fetch: () => { throw new Error('Network is forbidden in host-contract probe') },
     console: { ...console, error: error => { if (error?.message !== 'web app: missing #root') errors.push(String(error)) } },
   })
-  const bundled = await build({ stdin: {
-    contents: `${frontend}\nglobalThis.__hostContracts = ${registry}();`, resolveDir: dirname(entry), sourcefile: entry,
-  }, bundle: true, write: false, format: 'iife', logLevel: 'silent' })
-  vm.runInContext(bundled.outputFiles[0].text, dom.getInternalVMContext(), { filename: entry, timeout: 15000 })
-  const modules = dom.window.__hostContracts
+  let modules, hostChatProbe, anchorShellSource = frontend
+  if (legacyRegistry) {
+    const bundled = await build({ stdin: {
+      contents: `${shellSource}\nglobalThis.__hostContracts = ${legacyRegistry}();`, resolveDir: dirname(entry), sourcefile: entry,
+    }, bundle: true, write: false, format: 'iife', logLevel: 'silent' })
+    vm.runInContext(bundled.outputFiles[0].text, dom.getInternalVMContext(), { filename: entry, timeout: 15000 })
+    modules = dom.window.__hostContracts
+  } else {
+    const bundled = await build({ stdin: {
+      contents: `${shellSource}\nglobalThis.__hostStaticModules = ${moduleSystem}();`, resolveDir: dirname(entry), sourcefile: entry,
+    }, bundle: true, write: false, format: 'iife', logLevel: 'silent' })
+    vm.runInContext(bundled.outputFiles[0].text, dom.getInternalVMContext(), { filename: entry, timeout: 15000 })
+    const staticModules = new Map(dom.window.__hostStaticModules.map(module => [module.id, module.factory()]))
+    const registrations = new Map()
+    const executed = new Set()
+    const materialized = new Map()
+    const materializing = new Set()
+    const provides = new Map()
+    const regKey = (id, chunk) => `${id}\u0000${chunk ?? ''}`
+    dom.window.__ModuleLoader__ = { load(registration) {
+      assert.ok(registration?.id && typeof registration.factory === 'function', 'Invalid host client bundle registration')
+      const key = regKey(registration.id, registration.chunk)
+      assert.ok(!registrations.has(key), `Duplicate host client bundle registration: ${key}`)
+      registrations.set(key, registration)
+    } }
+    const libDir = short => join(packageDir(short), 'lib')
+    const runBundleFile = (short, file, source) => {
+      const marker = `${short}\u0000${file}`
+      if (executed.has(marker)) return
+      executed.add(marker)
+      const code = source ?? readFileSync(join(libDir(short), file), 'utf8')
+      vm.runInContext(code, dom.getInternalVMContext(), { filename: `${short}/${file}`, timeout: 15000 })
+    }
+    const loadPackageFiles = short => {
+      runBundleFile(short, 'client.js')
+      const pkgId = `@deepseek-ai/dsh-${short}`
+      const main = registrations.get(regKey(pkgId))
+      assert.ok(main, `Missing host client entry for ${pkgId}`)
+      for (const dep of main.deps ?? []) {
+        if (!dep.startsWith('./')) continue
+        const file = dep.slice(2)
+        if (existsSync(join(libDir(short), file))) runBundleFile(short, file)
+        else assert.ok(registrations.has(regKey(pkgId, file)), `Missing host client chunk ${pkgId} ${file}`)
+      }
+    }
+    const requireIn = (short, spec) => {
+      if (spec.startsWith('./')) {
+        const pkgId = `@deepseek-ai/dsh-${short}`
+        const chunk = spec.slice(2)
+        if (!registrations.has(regKey(pkgId, chunk)) && existsSync(join(libDir(short), chunk))) runBundleFile(short, chunk)
+        assert.ok(registrations.has(regKey(pkgId, chunk)), `Missing host client chunk ${pkgId} ${chunk}`)
+        return materializeChunk(pkgId, chunk, short)
+      }
+      if (provides.has(spec)) {
+        const key = `provide\u0000${spec}`
+        const provider = provides.get(spec)
+        if (!materialized.has(key)) materialized.set(key, provider.fn(requireIn.bind(null, provider.provider)))
+        return materialized.get(key)
+      }
+      if (staticModules.has(spec)) return staticModules.get(spec)
+      const match = spec.match(/^(@deepseek-ai\/dsh-(?:client-)?[\w-]+)(?:\/client)?$/)
+      if (match) return materializePackage(match[1].replace(/^@deepseek-ai\/dsh-/, ''))
+      throw new Error(`Unexpected host client import: ${spec} (from ${short})`)
+    }
+    function materializeChunk(pkgId, chunk, short) {
+      const key = regKey(pkgId, chunk)
+      if (materialized.has(key)) return materialized.get(key)
+      assert.ok(!materializing.has(key), `Host client module cycle: ${key}`)
+      const registration = registrations.get(key)
+      assert.ok(registration, `Missing host client chunk ${key}`)
+      materializing.add(key)
+      for (const dep of registration.deps ?? []) {
+        if (!dep.startsWith('./')) continue
+        const file = dep.slice(2)
+        if (!registrations.has(regKey(pkgId, file)) && existsSync(join(libDir(short), file))) runBundleFile(short, file)
+        materializeChunk(pkgId, file, short)
+      }
+      const require = spec => requireIn(short, spec)
+      require.async = async spec => requireIn(short, spec)
+      materialized.set(key, registration.factory(require))
+      materializing.delete(key)
+      return materialized.get(key)
+    }
+    function materializePackage(short) {
+      const pkgId = `@deepseek-ai/dsh-${short}`
+      const key = regKey(pkgId)
+      if (materialized.has(key)) return materialized.get(key)
+      assert.ok(!materializing.has(key), `Host client module cycle: ${key}`)
+      materializing.add(key)
+      loadPackageFiles(short)
+      const registration = registrations.get(key)
+      for (const [name, resolve] of Object.entries(registration.provides ?? {})) provides.set(name, { fn: resolve, provider: short })
+      const require = spec => requireIn(short, spec)
+      require.async = async spec => requireIn(short, spec)
+      materialized.set(key, registration.factory(require))
+      materializing.delete(key)
+      return materialized.get(key)
+    }
+    // The immediately tier (ui-react) provides react, react-dom and the virtual
+    // list before any other client bundle can resolve them.
+    materializePackage('client-ui-react')
+    // 0.4 keeps ReasoningRow and registerChatNodeRenderers module-private; expose
+    // the shipped definitions from the same factory closure for the probe.
+    const chatSource = readFileSync(join(packageDir('client-ui-chat'), 'lib/client.js'), 'utf8')
+    assert.equal(chatSource.split('return module.exports').length, 2, 'Unknown host chat factory return shape')
+    runBundleFile('client-ui-chat', 'client.js', chatSource.replace('return module.exports',
+      'module.exports.__probe = { registerChatNodeRenderers, ReasoningRow }; return module.exports'))
+    hostChatProbe = materializePackage('client-ui-chat').__probe
+    assert.ok(hostChatProbe?.registerChatNodeRenderers && hostChatProbe?.ReasoningRow, 'Cannot reach host chat renderers')
+    const slotsExports = materializePackage('client-ui-slots')
+    const primitivesSource = readFileSync(join(packageDir('client-ui-primitives'), 'lib/client.js'), 'utf8')
+    const primitivesExports = materializePackage('client-ui-primitives')
+    modules = {
+      react: requireIn('client-ui-react', 'react'),
+      'react/jsx-runtime': requireIn('client-ui-react', 'react/jsx-runtime'),
+      'react-dom': requireIn('client-ui-react', 'react-dom'),
+      'react-dom/client': requireIn('client-ui-react', 'react-dom/client'),
+      '@tanstack/react-virtual': requireIn('client-ui-react', '@tanstack/react-virtual'),
+      '@deepseek-ai/dsh-client-ui-primitives': primitivesExports,
+      '@deepseek-ai/dsh-client-ui-primitives/client': primitivesExports,
+      '@deepseek-ai/dsh-client-ui-slots': slotsExports,
+      '@deepseek-ai/dsh-client-ui-slots/client': slotsExports,
+      '@deepseek-ai/dsh-client-store': staticModules.get('@deepseek-ai/dsh-client-store'),
+      '@deepseek-ai/cordis': staticModules.get('@deepseek-ai/cordis'),
+      zod: staticModules.get('zod'),
+    }
+    anchorShellSource = primitivesSource
+  }
   const React = modules.react, h = React.createElement
   const primitives = modules['@deepseek-ai/dsh-client-ui-primitives']
   for (const name of ['DisclosureRow', 'TextShimmer', 'Switch', 'Button', 'Input', 'Menu', 'Modal', 'IconChevronDownOutlineRegular']) {
@@ -102,10 +232,11 @@ try {
       inject: (name, callback) => core.spec(name) ? callback() : waiting.set(name, callback) },
     effect: callback => { const off = callback(); if (typeof off === 'function') disposers.push(off) },
     locale: { register: () => () => {}, bind: () => key => key },
+    inject: () => {}, get: () => undefined,
   }
   // These two outer seats belong to much larger application trees. Their declarations
   // are checked in the original builds; all subsequent registrations use real SlotCore.
-  assert.match(chat, /"conversation\.chat\.node":\s*\{\s*kind:\s*"keyed",\s*scope:\s*"session"/)
+  assert.match(chat, /["'`]conversation\.chat\.node["'`]:\s*\{\s*kind:\s*["'`]keyed["'`],\s*scope:\s*["'`]session["'`](?:\s*[,}])/)
   register({ name: 'root', children: {
     'conversation.chat.node': { kind: 'keyed', scope: 'session' },
     'plugins.bundle.config': { kind: config[1], scope: config[2] },
@@ -126,8 +257,10 @@ try {
     require.asset = path => `http://host-contract.invalid/assets/${path}` // CSS only; never fetched
     return definition.factory(require)
   }
-  const hostChat = capture(chat, 'host-chat-client.js', 'registerChatNodeRenderers, ReasoningRow')
-  hostChat.__probe.registerChatNodeRenderers(ctx, {}, {})
+  const hostChat = legacyRegistry
+    ? capture(chat, 'host-chat-client.js', 'registerChatNodeRenderers, ReasoningRow').__probe
+    : hostChatProbe
+  hostChat.registerChatNodeRenderers(ctx, {}, {})
   assert.equal(core.spec('conversation.chat.reasoning.body')?.kind, 'single')
   assert.ok(core.factory('conversation.chat.reasoning.content'))
   const originalBody = core.entriesOfSlot('conversation.chat.reasoning.body')[0]
@@ -168,7 +301,7 @@ try {
   }
   function ReasoningProbe() {
     const [expanded, setExpanded] = React.useState(false)
-    return h(hostChat.__probe.ReasoningRow, {
+    return h(hostChat.ReasoningRow, {
       text: 'Native summary\n\nNative reasoning', running: true, t,
       usePresentation: select => select({ settledReasoningPreview: true }),
       useDisclosure: () => ({ expanded, toggle: () => setExpanded(value => !value) }),
@@ -229,7 +362,7 @@ try {
   const anchors = {
     chat: { source: chat, markers: ['data-chat-flow-key', 'data-turn-process-member', 'data-turn-process-hidden', 'data-shimmer-decoration'] },
     conversation: { source: conversation, markers: ['data-conversation-session'] },
-    shell: { source: frontend, markers: ['data-shimmer-text', 'data-disclosure-row'] },
+    shell: { source: anchorShellSource, markers: ['data-shimmer-text', 'data-disclosure-row'] },
   }
   for (const [name, { source, markers }] of Object.entries(anchors)) {
     for (const marker of markers) assert.ok(source.includes(`"${marker}"`), `Missing ${name} adapter anchor: ${marker}`)

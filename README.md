@@ -13,9 +13,9 @@
   <a href="https://github.com/gongfpp/dsh-novel-fish/actions/workflows/verify.yml"><img src="https://github.com/gongfpp/dsh-novel-fish/actions/workflows/verify.yml/badge.svg" alt="Verify workflow status" /></a>
 </p>
 
-**已发布版本 1.4.0** · DSH Web 插件 · 数据只存本地
+**当前版本 1.4.1** · DSH Web 插件 · 数据只存本地
 
-1.4.0 新增可选的鼠标滚轮翻页与「调整进度」按章节跳转，并包含 1.3.0 之后的导入与书库恢复修复，详见 [更新记录](CHANGELOG.md#140--2026-12-28)。1.3.0 已适配 DSH 0.3。升级后请刷新同站点的所有旧页面。
+1.4.1 适配 DSH 0.4（声明范围扩展到 0.4.x，功能和 1.4.0 相同），详见 [更新记录](CHANGELOG.md#141--2026-12-31)。1.4.0 新增可选的鼠标滚轮翻页与「调整进度」按章节跳转，并包含 1.3.0 之后的导入与书库恢复修复。1.3.0 起支持 DSH 0.3，1.4.1 起支持 DSH 0.4。升级后请刷新同站点的所有旧页面。
 
 ## 效果
 
@@ -73,18 +73,18 @@
 
 ## 安装
 
-需要 DSH Web `>=0.2.1-rc.2 <0.3.0-0` 或 `>=0.3.0-0 <0.4.0-0`（0.2.1-rc.2 起，含 0.2.2 各 rc、0.3.0-rc.1 与后续 0.3.x 预发布版本）。
+需要 DSH Web `>=0.2.1-rc.2 <0.3.0-0`、`>=0.3.0-0 <0.4.0-0` 或 `>=0.4.0-0 <0.5.0-0`（0.2.1-rc.2 起，含 0.2.2 各 rc、0.3.x 与 0.4.x 的预发布和正式版本）。
 
 GitHub 固定版本安装：
 
 ```sh
-dsh plugin --profile web add github:gongfpp/dsh-novel-fish#v1.4.0
+dsh plugin --profile web add github:gongfpp/dsh-novel-fish#v1.4.1
 ```
 
-也可以从 [发布页](https://github.com/gongfpp/dsh-novel-fish/releases) 下载 `gongfpp-dsh-novel-fish-1.4.0.tgz` 后离线安装：
+也可以从 [发布页](https://github.com/gongfpp/dsh-novel-fish/releases) 下载 `gongfpp-dsh-novel-fish-1.4.1.tgz` 后离线安装：
 
 ```sh
-dsh plugin --profile web add ./gongfpp-dsh-novel-fish-1.4.0.tgz
+dsh plugin --profile web add ./gongfpp-dsh-novel-fish-1.4.1.tgz
 ```
 
 `web` 是 profile 名称，用别的 profile 时替换。
@@ -92,7 +92,7 @@ dsh plugin --profile web add ./gongfpp-dsh-novel-fish-1.4.0.tgz
 也可以从 npm 安装固定版本：
 
 ```sh
-dsh plugin --profile web add @gongfpp/dsh-novel-fish@1.4.0
+dsh plugin --profile web add @gongfpp/dsh-novel-fish@1.4.1
 ```
 
 ## 常见问题
@@ -122,7 +122,7 @@ dsh plugin --profile web add @gongfpp/dsh-novel-fish@1.4.0
 
 ## 兼容与限制
 
-- 声明范围 `>=0.2.1-rc.2 <0.3.0-0 || >=0.3.0-0 <0.4.0-0`。旧版阅读区在 `0.2.2-alpha.2` 实拍。设置、导入切换、进度弹窗与备份恢复曾在 `0.2.2-rc.1` 真实页面隔离验收。1.3.0 在 `0.3.0-rc.1` 验证了设置页、宿主加载与思考区追加阅读框。CI 的宿主契约探针固定运行 `0.2.2-rc.1`。
+- 声明范围 `>=0.2.1-rc.2 <0.3.0-0 || >=0.3.0-0 <0.4.0-0 || >=0.4.0-0 <0.5.0-0`。旧版阅读区在 `0.2.2-alpha.2` 实拍。设置、导入切换、进度弹窗与备份恢复曾在 `0.2.2-rc.1` 真实页面隔离验收。1.3.0 在 `0.3.0-rc.1` 验证了设置页、宿主加载与思考区追加阅读框；1.4.1 在 `0.4.0-rc.1` 与 `0.4.0-rc.2` 隔离 profile 验证了设置页完整渲染、宿主加载与 HTTP 接口。宿主契约探针在 `0.4.0-rc.1`、`0.4.0-rc.2` 与 `0.2.2-rc.1` 上均为 7 项通过，CI 固定运行 `0.4.0-rc.2`。
 - `conversation.chat.reasoning.body` 是 `single` 作用域插槽：本插件与官方可选包 `cot-translation` 占同一个槽，同时启用只有优先级高的那个生效，请只装一个（详见[宿主适配与插槽说明](https://github.com/gongfpp/dsh-novel-fish/blob/main/docs/host-adapter.md)）
 - 没有独立阅读页、阅读工具栏或独立的章节列表页，阅读就发生在对话里；1.4.0 起可在设置里按章节跳转进度
 - 依赖宿主公开的可访问性锚点；宿主大版本更新后如果锚点变了，插件会检测不到而不是错误追加
